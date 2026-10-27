@@ -19,6 +19,7 @@ import type { Animal } from '@/features/animals/types/animal'
 import { getEventDocumentUrl } from '@/features/events/api/events-api'
 import type { MappedEvent } from '@/features/events/types/event'
 import { eventToneClasses, formatWalkDuration } from '@/features/events/utils/events'
+import { ConfirmDialog } from '@/shared/components/feedback/ConfirmDialog'
 import { MediaViewer } from '@/shared/components/feedback/MediaViewer'
 import { Button } from '@/shared/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/components/ui/sheet'
@@ -26,6 +27,9 @@ import { Skeleton } from '@/shared/components/ui/skeleton'
 import { RatingStars } from '@/shared/components/ui/rating-stars'
 import type { ImageSigned } from '@/types/image'
 import { Icon, type IconName } from '@/shared/components/ui/icons'
+import { useDeleteWalkSession, useWalkSession } from '@/features/events/hooks/use-events'
+import { WalkRouteSummary } from './WalkRouteSummary'
+import { WebApiError } from '@/shared/api/api-error'
 
 type EventDrawerProps = {
   open: boolean
@@ -123,6 +127,10 @@ export const EventDrawer = ({ open, onClose, event, animals, onEdit, onDelete, o
   const [signedUrls, setSignedUrls] = useState<Record<string, { url: string; expiresAt: number }>>({})
   const [documentError, setDocumentError] = useState<string>()
   const [selectedDocument, setSelectedDocument] = useState<{ name: string; url: string } | null>(null)
+  const [walkDeleteOpen, setWalkDeleteOpen] = useState(false)
+  const [walkDeleteError, setWalkDeleteError] = useState<string>()
+  const walkSession = useWalkSession(event.id, open && event.eventtype === 'balade')
+  const walkDeletion = useDeleteWalkSession(event.id)
   const walkDuration = event.eventtype === 'balade' ? formatWalkDuration(event) : undefined
 
   const detailRows: Detail[] = [
@@ -147,6 +155,17 @@ export const EventDrawer = ({ open, onClose, event, animals, onEdit, onDelete, o
     event.made_by?.name && ['Réalisé par', event.made_by.name],
     event.created_by?.name && ['Créé par', event.created_by.name],
   ].filter(Boolean) as string[][]
+
+  async function handleDeleteWalk() {
+    if (walkDeletion.isPending) return
+    setWalkDeleteError(undefined)
+    try {
+      await walkDeletion.mutateAsync()
+      setWalkDeleteOpen(false)
+    } catch {
+      setWalkDeleteError('Le tracé GPS n’a pas pu être supprimé. Réessayez.')
+    }
+  }
 
   async function handleOpenFile(fileName: string) {
     setDocumentError(undefined)
@@ -212,6 +231,18 @@ export const EventDrawer = ({ open, onClose, event, animals, onEdit, onDelete, o
               </div>
             </section>
 
+            {event.eventtype === 'balade' && (
+              walkSession.isPending ? <Skeleton className="h-72 w-full rounded-[22px]" />
+                : walkSession.data ? <WalkRouteSummary eventName={event.nom} session={walkSession.data} onDelete={() => setWalkDeleteOpen(true)} />
+                  : walkSession.error instanceof WebApiError && walkSession.error.status === 403 ? <section aria-labelledby="walk-route-premium-title" className="rounded-[22px] border bg-card p-5 shadow-sm"><h3 id="walk-route-premium-title" className="text-sm font-bold">Balades GPS Premium</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">Passez à Premium pour consulter le tracé, ses statistiques et le partager.</p></section>
+                    : walkSession.isError && (!(walkSession.error instanceof WebApiError) || walkSession.error.status !== 404) ? <section aria-labelledby="walk-route-error-title" className="rounded-[22px] border bg-card p-5 shadow-sm"><h3 id="walk-route-error-title" className="text-sm font-bold">Tracé temporairement indisponible</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">Réessayez dans quelques instants.</p></section>
+                  : <section aria-labelledby="walk-route-empty-title" className="rounded-[22px] border bg-card p-5 shadow-sm">
+                    <h3 id="walk-route-empty-title" className="text-sm font-bold">Aucun tracé GPS enregistré</h3>
+                    <p className="mt-1 text-sm leading-6 text-muted-foreground">Le parcours apparaîtra ici après son enregistrement depuis l’application mobile Vasco Premium.</p>
+                  </section>
+            )}
+            {walkDeleteError && <p role="alert" className="text-sm text-destructive">{walkDeleteError}</p>}
+
             {(detailRows.length > 0 || contextualDetails.length > 0) && <section aria-labelledby="event-details-title">
               <SectionTitle id="event-details-title" iconName={event.icon}>Détails</SectionTitle>
               <dl className="mt-3 divide-y rounded-[22px] border bg-card px-4 shadow-sm">
@@ -234,6 +265,14 @@ export const EventDrawer = ({ open, onClose, event, animals, onEdit, onDelete, o
         </footer>
       </SheetContent>
       <MediaViewer open={selectedDocument !== null} fileName={selectedDocument?.name ?? ''} url={selectedDocument?.url ?? null} onOpenChange={(nextOpen) => { if (!nextOpen) setSelectedDocument(null) }} />
+      <ConfirmDialog
+        open={walkDeleteOpen}
+        title="Supprimer le tracé GPS ?"
+        description="Le tracé et ses statistiques seront supprimés. La balade repassera à l’état À faire et pourra être enregistrée à nouveau depuis l’application mobile."
+        confirmLabel="Supprimer définitivement"
+        onCancel={() => { if (!walkDeletion.isPending) setWalkDeleteOpen(false) }}
+        onConfirm={() => void handleDeleteWalk()}
+      />
     </Sheet>
   )
 }

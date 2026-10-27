@@ -56,6 +56,7 @@ Les anciens modules `lib/apiClient.ts`, `lib/apiBack.ts` et `lib/axios.ts` ont �
 | `/api/events/[id]` | `/api/v1/events/{id}` | PUT, PATCH, DELETE |
 | `/api/events/highlights` | `/api/v1/events/highlights` | GET |
 | `/api/events/[id]/documents/[filename]` | `/api/v1/events/{id}/documents/{filename}` | GET, POST, DELETE |
+| `/api/events/[id]/walk-session` | `/api/v1/events/{id}/walk-session` | GET, DELETE |
 | `/api/objectifs` | `/api/v1/objectifs` | GET, POST |
 | `/api/objectifs/[id]` | `/api/v1/objectifs/{id}` | PUT, DELETE |
 | `/api/objectifs/[id]/subtasks/[subtaskId]` | route backend identique | PATCH |
@@ -82,6 +83,8 @@ Les anciens modules `lib/apiClient.ts`, `lib/apiBack.ts` et `lib/axios.ts` ont �
 | `/api/weather` | MET Norway Locationforecast 2.0, serveur uniquement | GET |
 | `/api/weather/locations` | recherche Nominatim côté serveur, sans autocomplétion | GET |
 | `/api/files/*` | `/api/v1/files/*` | GET, POST, DELETE |
+
+Le web ne peut ni démarrer, ni alimenter, ni finaliser le suivi GPS Premium des balades. Il récupère le tracé via le BFF, affiche les métriques, propose le partage navigateur et permet à l’auteur de supprimer le tracé après confirmation. Cette suppression remet atomiquement l’événement à l’état `pending` (« À faire ») ; un nouveau suivi doit ensuite être lancé depuis l’application mobile. Le visuel partagé masque par défaut les 150 premiers et derniers mètres sans altérer le tracé privé.
 
 `objectifs` est le nom contractuel actuel. Le web ne doit plus alterner `objectives`, `objectif` et `objectifs` dans ses routes publiques internes.
 

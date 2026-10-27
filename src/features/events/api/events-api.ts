@@ -1,6 +1,6 @@
 import { webApiClient } from '@/shared/api/web-api-client';
 import { validatePresignedUrl } from '@/shared/security/presigned-url';
-import { eventHighlightListSchema, eventListSchema } from '../schemas/event';
+import { eventHighlightListSchema, eventListSchema, walkSessionSchema } from '../schemas/event';
 import type {
   CreateEventInput, PatchEventInput, RecurrenceScope, UpdateEventInput,
 } from '../types/event';
@@ -64,4 +64,12 @@ export async function deleteEventDocument(eventId: number, filename: string) {
 
 export async function attachEventDocument(eventId: number, filename: string) {
   await webApiClient.post(`/events/${eventId}/documents/${encodeURIComponent(filename)}`);
+}
+
+export async function getWalkSession(eventId: number) {
+  return walkSessionSchema.parse((await webApiClient.get(`/events/${eventId}/walk-session`)).data);
+}
+
+export async function deleteWalkSession(eventId: number) {
+  await webApiClient.delete(`/events/${eventId}/walk-session`);
 }

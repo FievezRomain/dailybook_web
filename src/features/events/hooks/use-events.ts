@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  createEvent, deleteEvent, getEventHighlights, getEvents, patchEvent, updateEvent,
+  createEvent, deleteEvent, deleteWalkSession, getEventHighlights, getEvents, getWalkSession, patchEvent, updateEvent,
 } from '../api/events-api';
 import type { EventListQuery } from '../api/events-api';
 import type {
@@ -12,6 +12,7 @@ import type {
 export const eventsQueryKey = ['events'] as const;
 export const eventListQueryKey = (filters: EventListQuery = {}) => [...eventsQueryKey, 'list', filters] as const;
 export const eventHighlightsQueryKey = (year: number) => ['events', 'highlights', year] as const;
+export const walkSessionQueryKey = (eventId: number) => ['events', eventId, 'walk-session'] as const;
 
 export function useEventsQuery(filters: EventListQuery = {}, enabled = true) {
   const queryClient = useQueryClient();
@@ -50,5 +51,26 @@ export function useEventHighlights(year: number) {
     queryKey: eventHighlightsQueryKey(year),
     queryFn: () => getEventHighlights(year),
     staleTime: 5 * 60_000,
+  });
+}
+
+export function useWalkSession(eventId: number, enabled: boolean) {
+  return useQuery({
+    queryKey: walkSessionQueryKey(eventId),
+    queryFn: () => getWalkSession(eventId),
+    enabled,
+    staleTime: 30_000,
+    retry: false,
+  });
+}
+
+export function useDeleteWalkSession(eventId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => deleteWalkSession(eventId),
+    onSuccess: async () => {
+      queryClient.removeQueries({ queryKey: walkSessionQueryKey(eventId) });
+      await queryClient.invalidateQueries({ queryKey: eventsQueryKey });
+    },
   });
 }

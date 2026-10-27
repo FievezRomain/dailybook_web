@@ -131,3 +131,27 @@ export const eventHighlightSchema = z.object({
 export const eventHighlightListSchema = z.array(eventHighlightSchema);
 export const highlightYearSchema = z.coerce.number().int().min(2000).max(2100);
 export const eventIdSchema = z.coerce.number().int().positive();
+
+export const walkPointSchema = z.object({
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  recorded_at: z.string().datetime({ offset: true }),
+  accuracy_m: z.number().min(0).max(1000),
+  altitude_m: z.number().min(-500).max(10000).optional(),
+  speed_mps: z.number().min(0).max(100).optional(),
+});
+
+export const walkSessionSchema = z.object({
+  id: positiveId,
+  event_id: positiveId,
+  owner_id: positiveId,
+  status: z.enum(['recording', 'finalized']),
+  started_at: z.string().datetime({ offset: true }),
+  ended_at: z.string().datetime({ offset: true }).nullable(),
+  points: z.array(walkPointSchema),
+  last_sequence: z.number().int().min(-1),
+  distance_meters: z.number().nonnegative(),
+  duration_seconds: z.number().int().nonnegative(),
+  moving_duration_seconds: z.number().int().nonnegative(),
+  average_speed_mps: z.number().nonnegative(),
+});
