@@ -331,7 +331,7 @@ Maintenance Animaux (07/10/2026) : les comptes `Free` sont limités à trois ani
 
 Maintenance des contrats de saisie (14/10/2026) : les champs bornés des animaux, contacts, événements, notes, objectifs, souhaits et du profil suivent désormais les tailles PostgreSQL dans les schémas BFF, les gardes de mutation et les formulaires. L'alimentation animale et son historique passent à 100 caractères. Les groupes sont harmonisés à 255 caractères pour le nom, 2 000 pour les informations et 80 pour les e-mails de membre. La suite complète de 495 tests, le typage et le lint CI passent.
 
-Maintenance Balades GPS (13/11/2026) : le détail web Premium prépare, remplace et supprime un itinéraire piéton calculé côté FastAPI par la Géoplateforme IGN. MapLibre affiche le style officiel Plan IGN avec zoom et déplacement, tandis que l’enregistrement GPS reste exclusivement mobile. Les contrats BFF sont validés, la CSP reste limitée au domaine IGN, 11 tests ciblés, le typecheck, le lint et le build de production passent.
+Maintenance Balades GPS (13/11/2026) : le détail web Premium prépare, remplace et supprime un itinéraire piéton calculé côté FastAPI. Les filtres acceptent maintenant des plages de distance ou de durée, cinq tris et un ordre pertinent, avec recalcul débouncé ; `target_distance_meters` reste compatible. Les circuits officiels DATAtourisme et leur attribution complètent IGN sans appel tiers depuis le navigateur, tandis que l’enregistrement GPS reste exclusivement mobile. Les 7 tests web ciblés, le typecheck, le lint et le build de production passent ; la suite backend complète reste verte à 660 tests réussis et 16 ignorés.
 
 - [ ] **Clôture de la phase 6** — tous les livrables et le critère de sortie sont vérifiés.
 

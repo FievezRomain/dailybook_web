@@ -182,6 +182,10 @@ export const walkRouteProposalSchema = z.object({
   distance_meters: z.number().min(0).max(100_000),
   duration_seconds: z.number().int().min(0).max(172_800),
   target_distance_meters: z.number().int().min(1_000).max(30_000),
+  attribution: z.string().max(500).nullable().optional(),
+  license: z.string().max(150).nullable().optional(),
+  source_url: z.string().url().max(2_000).nullable().optional(),
+  official: z.boolean().optional(),
 });
 
 export const walkRouteProposalListSchema = z.array(walkRouteProposalSchema).min(1).max(3);
@@ -198,8 +202,27 @@ export const generateWalkRouteProposalsSchema = z.object({
   start_latitude: z.number().min(-90).max(90),
   start_longitude: z.number().min(-180).max(180),
   target_distance_meters: z.number().int().min(1_000).max(30_000),
+  filter_mode: z.enum(['distance', 'duration']),
+  min_distance_meters: z.number().int().min(1_000).max(30_000).optional(),
+  max_distance_meters: z.number().int().min(1_000).max(30_000).optional(),
+  min_duration_seconds: z.number().int().min(600).max(43_200).optional(),
+  max_duration_seconds: z.number().int().min(600).max(43_200).optional(),
+  sort_by: z.enum(['recommended', 'distance', 'duration', 'less_roads', 'highlights']),
+  sort_order: z.enum(['asc', 'desc']),
   route_type: z.enum(['loop', 'one_way']),
   avoid_roads: z.boolean(),
   avoid_water: z.boolean(),
   prefer_scenic: z.boolean(),
-}).strict();
+}).strict().superRefine((value, context) => {
+  if (value.filter_mode === 'distance') {
+    if (value.min_distance_meters === undefined || value.max_distance_meters === undefined) {
+      context.addIssue({ code: 'custom', message: 'Une plage de distances complète est requise.' });
+    } else if (value.min_distance_meters > value.max_distance_meters) {
+      context.addIssue({ code: 'custom', message: 'La distance minimale doit précéder la distance maximale.' });
+    }
+  } else if (value.min_duration_seconds === undefined || value.max_duration_seconds === undefined) {
+    context.addIssue({ code: 'custom', message: 'Une plage de durées complète est requise.' });
+  } else if (value.min_duration_seconds > value.max_duration_seconds) {
+    context.addIssue({ code: 'custom', message: 'La durée minimale doit précéder la durée maximale.' });
+  }
+});
