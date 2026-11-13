@@ -236,7 +236,7 @@ export const EventDrawer = ({ open, onClose, event, animals, onEdit, onDelete, o
               walkSession.isPending ? <Skeleton className="h-72 w-full rounded-[22px]" />
                 : walkSession.error instanceof WebApiError && walkSession.error.status === 403 ? <section aria-labelledby="walk-route-premium-title" className="rounded-[22px] border bg-card p-5 shadow-sm"><h3 id="walk-route-premium-title" className="text-sm font-bold">Balades GPS Premium</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">Passez à Premium pour préparer un itinéraire, consulter le tracé, ses statistiques et le partager.</p></section>
                   : <div className="space-y-4">
-                    <WalkRoutePlanner eventId={event.id} />
+                    <WalkRoutePlanner eventId={event.id} locked={Boolean(walkSession.data)} />
                     {walkSession.data ? <WalkRouteSummary eventName={event.nom} session={walkSession.data} onDelete={() => setWalkDeleteOpen(true)} />
                       : walkSession.isError && (!(walkSession.error instanceof WebApiError) || walkSession.error.status !== 404) ? <section aria-labelledby="walk-route-error-title" className="rounded-[22px] border bg-card p-5 shadow-sm"><h3 id="walk-route-error-title" className="text-sm font-bold">Tracé temporairement indisponible</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">Réessayez dans quelques instants.</p></section>
                         : <section aria-labelledby="walk-route-empty-title" className="rounded-[22px] border bg-card p-5 shadow-sm">

@@ -95,6 +95,7 @@ describe("getEventDocumentUrl", () => {
       provider: 'ign-geoplateforme',
       resource: 'bdtopo-pgr',
       name: 'Boucle nature',
+      route_type: 'loop' as const,
       points: [
         { latitude: 48.8566, longitude: 2.3522 },
         { latitude: 48.8576, longitude: 2.3622 },
@@ -113,6 +114,7 @@ describe("getEventDocumentUrl", () => {
       start_latitude: 48.8566,
       start_longitude: 2.3522,
       target_distance_meters: 4_000,
+      route_type: 'loop',
     })).resolves.toEqual([proposal]);
     await expect(getWalkRoutePlan(8)).resolves.toEqual(plan);
     await expect(saveWalkRoutePlan(8, proposal)).resolves.toEqual(plan);

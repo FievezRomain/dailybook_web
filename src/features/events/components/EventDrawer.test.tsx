@@ -137,6 +137,7 @@ describe('EventDrawer', () => {
       onUpdateAnimalImage={vi.fn()}
     />)
 
+    expect(screen.queryByRole('button', { name: /Proposer des itinéraires/i })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Supprimer le tracé' }))
     expect(screen.getByRole('heading', { name: 'Supprimer le tracé GPS ?' })).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Supprimer définitivement' }))

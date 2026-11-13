@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { MapPinned, Route, Trash2 } from 'lucide-react'
 
 import { useWalkRoutePlan, useWalkRoutePlanMutations } from '@/features/events/hooks/use-events'
@@ -12,6 +12,10 @@ import { Skeleton } from '@/shared/components/ui/skeleton'
 import { WalkPlanMap } from './WalkPlanMap'
 
 const DISTANCES = [2_000, 4_000, 6_000, 10_000] as const
+const ROUTE_TYPES = [
+  { value: 'loop' as const, label: 'Boucle' },
+  { value: 'one_way' as const, label: 'Aller simple' },
+]
 
 function distanceLabel(meters: number) {
   return `${(meters / 1_000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} km`
@@ -37,27 +41,39 @@ function currentPosition() {
   })
 }
 
-export function WalkRoutePlanner({ eventId }: { eventId: number }) {
+export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number; locked?: boolean }) {
   const plan = useWalkRoutePlan(eventId, true)
   const mutations = useWalkRoutePlanMutations(eventId)
   const [editing, setEditing] = useState(false)
   const [targetDistance, setTargetDistance] = useState(4_000)
+  const [routeType, setRouteType] = useState<'loop' | 'one_way'>('loop')
   const [proposals, setProposals] = useState<WalkRouteProposal[]>([])
   const [error, setError] = useState<string>()
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const positionRef = useRef<GeolocationCoordinates | undefined>(undefined)
+  const generationRef = useRef(0)
 
-  const generate = async () => {
+  const generate = async (distance = targetDistance, type = routeType) => {
+    const generation = generationRef.current + 1
+    generationRef.current = generation
     setError(undefined)
+    setProposals([])
     try {
-      const position = await currentPosition()
+      let coordinates = positionRef.current
+      if (!coordinates) {
+        const position = await currentPosition()
+        coordinates = position.coords
+        positionRef.current = coordinates
+      }
       const routes = await mutations.propose.mutateAsync({
-        start_latitude: position.coords.latitude,
-        start_longitude: position.coords.longitude,
-        target_distance_meters: targetDistance,
+        start_latitude: coordinates.latitude,
+        start_longitude: coordinates.longitude,
+        target_distance_meters: distance,
+        route_type: type,
       })
-      setProposals(routes)
+      if (generationRef.current === generation) setProposals(routes)
     } catch {
-      setError('Impossible de calculer des itinéraires ici. Autorisez la localisation puis réessayez.')
+      if (generationRef.current === generation) setError('Impossible de calculer des itinéraires ici. Autorisez la localisation puis réessayez.')
     }
   }
 
@@ -91,6 +107,12 @@ export function WalkRoutePlanner({ eventId }: { eventId: number }) {
       <p className="mt-1 text-sm text-muted-foreground">Réessayez dans quelques instants.</p>
     </section>
   }
+  if (locked && !plan.data) {
+    return <section className="rounded-[22px] border bg-card p-5 shadow-sm" aria-labelledby="walk-plan-locked">
+      <h3 id="walk-plan-locked" className="font-bold">Aucun itinéraire préparé</h3>
+      <p className="mt-1 text-sm text-muted-foreground">Le suivi GPS a déjà démarré : aucun nouvel itinéraire ne peut être associé à cette balade.</p>
+    </section>
+  }
 
   return <>
     <section className="rounded-[22px] border bg-card p-5 shadow-sm" aria-labelledby="walk-plan-title">
@@ -98,22 +120,38 @@ export function WalkRoutePlanner({ eventId }: { eventId: number }) {
         <span className="event-card-icon grid size-10 shrink-0 place-items-center rounded-full"><MapPinned aria-hidden="true" className="size-5" /></span>
         <div className="min-w-0 flex-1">
           <h3 id="walk-plan-title" className="font-bold">Itinéraire préparé</h3>
-          <p className="mt-1 text-sm leading-6 text-muted-foreground">Une boucle piétonne IGN facultative, visible ensuite pendant la balade.</p>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">Une boucle ou un aller simple IGN facultatif, visible ensuite pendant la balade.</p>
         </div>
       </div>
 
       {plan.data && !editing ? <div className="mt-4 space-y-4">
-        <div><p className="font-semibold">{plan.data.name}</p><p className="text-sm text-muted-foreground">{distanceLabel(plan.data.distance_meters)} · environ {durationLabel(plan.data.duration_seconds)}</p></div>
+        <div><p className="font-semibold">{plan.data.name}</p><p className="text-sm text-muted-foreground">{plan.data.route_type === 'loop' ? 'Boucle' : 'Aller simple'} · {distanceLabel(plan.data.distance_meters)} · environ {durationLabel(plan.data.duration_seconds)}</p></div>
         <WalkPlanMap points={plan.data.points} />
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => { setEditing(true); setTargetDistance(plan.data.target_distance_meters) }}><Route aria-hidden="true" />Changer</Button>
-          <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={() => setDeleteOpen(true)}><Trash2 aria-hidden="true" />Supprimer</Button>
-        </div>
+        {locked
+          ? <p className="text-sm text-muted-foreground">Cet itinéraire ne peut plus être modifié car le suivi GPS a déjà démarré.</p>
+          : <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => { setEditing(true); setTargetDistance(plan.data.target_distance_meters); setRouteType(plan.data.route_type); void generate(plan.data.target_distance_meters, plan.data.route_type) }}><Route aria-hidden="true" />Changer</Button>
+            <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={() => setDeleteOpen(true)}><Trash2 aria-hidden="true" />Supprimer</Button>
+          </div>}
       </div> : <div className="mt-4 space-y-4">
+        <div>
+          <p className="text-sm font-semibold">Type de parcours</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {ROUTE_TYPES.map((option) => <Button key={option.value} size="sm" variant={routeType === option.value ? 'default' : 'outline'} onClick={() => {
+              if (routeType === option.value) return
+              setRouteType(option.value)
+              void generate(targetDistance, option.value)
+            }}>{option.label}</Button>)}
+          </div>
+        </div>
         <div>
           <p className="text-sm font-semibold">Distance souhaitée</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            {DISTANCES.map((distance) => <Button key={distance} size="sm" variant={targetDistance === distance ? 'default' : 'outline'} onClick={() => { setTargetDistance(distance); setProposals([]) }}>{distanceLabel(distance)}</Button>)}
+            {DISTANCES.map((distance) => <Button key={distance} size="sm" variant={targetDistance === distance ? 'default' : 'outline'} onClick={() => {
+              if (targetDistance === distance) return
+              setTargetDistance(distance)
+              void generate(distance, routeType)
+            }}>{distanceLabel(distance)}</Button>)}
           </div>
         </div>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
