@@ -182,13 +182,14 @@ export const walkRouteProposalSchema = z.object({
   distance_meters: z.number().min(0).max(100_000),
   duration_seconds: z.number().int().min(0).max(172_800),
   target_distance_meters: z.number().int().min(1_000).max(30_000),
+  road_percentage: z.number().min(0).max(100).nullable().optional(),
   attribution: z.string().max(500).nullable().optional(),
   license: z.string().max(150).nullable().optional(),
   source_url: z.string().url().max(2_000).nullable().optional(),
   official: z.boolean().optional(),
 });
 
-export const walkRouteProposalListSchema = z.array(walkRouteProposalSchema).min(1).max(3);
+export const walkRouteProposalListSchema = z.array(walkRouteProposalSchema).min(1).max(6);
 
 export const walkRoutePlanSchema = walkRouteProposalSchema.extend({
   id: positiveId,
