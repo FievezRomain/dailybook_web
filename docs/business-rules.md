@@ -107,3 +107,5 @@ Toute nouvelle règle est d’abord définie dans la documentation produit commu
 - Le parcours préparé peut être une vraie boucle, un aller simple avec destination nommée ou un aller-retour de secours explicitement signalé ; toute session GPS existante rend ensuite ce parcours immuable.
 - Une vraie boucle reste à ±20 % de la distance demandée et ne doit pas reposer principalement sur des portions parcourues dans les deux sens.
 - Le web peut préparer l’itinéraire et consulter ou supprimer le tracé final, mais l’enregistrement GPS reste exclusivement mobile.
+- Un itinéraire préparé peut être personnalisé par ajout d’un point de passage ou retrait d’une portion ; le backend recalcule toujours le parcours praticable, ses métriques, son taux de voies automobiles et sa source avant sauvegarde.
+- Quand l’utilisateur demande peu de route, une variante par canal ou chemin proche est recherchée automatiquement et les propositions sont ordonnées par taux de voies automobiles sans masquer les autres possibilités.

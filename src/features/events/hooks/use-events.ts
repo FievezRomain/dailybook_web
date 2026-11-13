@@ -2,12 +2,12 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  createEvent, deleteEvent, deleteWalkRoutePlan, deleteWalkSession, generateWalkRouteProposals,
+  createEvent, customizeWalkRoute, deleteEvent, deleteWalkRoutePlan, deleteWalkSession, generateWalkRouteProposals,
   getEventHighlights, getEvents, getWalkRoutePlan, getWalkSession, patchEvent, saveWalkRoutePlan, updateEvent,
 } from '../api/events-api';
 import type { EventListQuery } from '../api/events-api';
 import type {
-  CreateEventInput, GenerateWalkRouteProposalsInput, PatchEventInput, RecurrenceScope,
+  CreateEventInput, CustomizeWalkRouteInput, GenerateWalkRouteProposalsInput, PatchEventInput, RecurrenceScope,
   UpdateEventInput, WalkRouteProposal,
 } from '../types/event';
 
@@ -93,6 +93,9 @@ export function useWalkRoutePlanMutations(eventId: number) {
   const propose = useMutation({
     mutationFn: (input: GenerateWalkRouteProposalsInput) => generateWalkRouteProposals(eventId, input),
   });
+  const customize = useMutation({
+    mutationFn: (input: CustomizeWalkRouteInput) => customizeWalkRoute(eventId, input),
+  });
   const save = useMutation({
     mutationFn: (plan: WalkRouteProposal) => saveWalkRoutePlan(eventId, plan),
     onSuccess: (plan) => queryClient.setQueryData(walkRoutePlanQueryKey(eventId), plan),
@@ -101,5 +104,5 @@ export function useWalkRoutePlanMutations(eventId: number) {
     mutationFn: () => deleteWalkRoutePlan(eventId),
     onSuccess: () => queryClient.removeQueries({ queryKey: walkRoutePlanQueryKey(eventId) }),
   });
-  return { propose, save, remove };
+  return { propose, customize, save, remove };
 }

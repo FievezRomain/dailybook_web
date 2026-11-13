@@ -333,6 +333,8 @@ Maintenance des contrats de saisie (14/10/2026) : les champs bornés des animaux
 
 Maintenance Balades GPS (13/11/2026) : le détail web Premium prépare, remplace et supprime un itinéraire piéton calculé côté FastAPI. Les filtres acceptent maintenant des plages de distance ou de durée, cinq tris et un ordre pertinent, avec recalcul débouncé ; `target_distance_meters` reste compatible. Les circuits officiels DATAtourisme et leur attribution complètent IGN sans appel tiers depuis le navigateur, tandis que l’enregistrement GPS reste exclusivement mobile. Les 7 tests web ciblés, le typecheck, le lint et le build de production passent ; la suite backend complète reste verte à 660 tests réussis et 16 ignorés.
 
+Maintenance Éditeur de tracé GPS (13/11/2026) : mobile et web peuvent modifier une proposition, créer un tracé, imposer un passage ou éviter une portion avec recalcul IGN. Le backend recherche aussi automatiquement une variante par canal ou chemin proche lorsque les routes sont évitées, recalcule le taux de voies automobiles et conserve la provenance. Les cartes exposent des alternatives accessibles au clic et au clavier ; la ligne préparée est affinée à 3 px et la trace GPS réelle reste distinguée à 4 px. La fermeture d’un éditeur modifié demande confirmation.
+
 - [ ] **Clôture de la phase 6** — tous les livrables et le critère de sortie sont vérifiés.
 
 - [ ] CI : lint, typecheck, tests, build, audit et E2E.

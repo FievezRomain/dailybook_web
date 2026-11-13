@@ -17,7 +17,7 @@ vi.mock("@/shared/security/presigned-url", () => ({
 }));
 
 import {
-  attachEventDocument, createEvent, deleteEvent, deleteEventDocument, getEventDocumentUrl,
+  attachEventDocument, createEvent, customizeWalkRoute, deleteEvent, deleteEventDocument, getEventDocumentUrl,
   deleteWalkRoutePlan, generateWalkRouteProposals, getEventHighlights, getEvents,
   getWalkRoutePlan, patchEvent, saveWalkRoutePlan, updateEvent,
 } from "./events-api";
@@ -112,7 +112,7 @@ describe("getEventDocumentUrl", () => {
       target_distance_meters: 4_000,
     };
     const plan = { ...proposal, id: 2, event_id: 8, owner_id: 4 };
-    mocks.post.mockResolvedValue({ data: [proposal] });
+    mocks.post.mockResolvedValueOnce({ data: [proposal] }).mockResolvedValueOnce({ data: proposal });
     mocks.get.mockResolvedValue({ data: plan });
     mocks.put.mockResolvedValue({ data: plan });
     mocks.delete.mockResolvedValue({});
@@ -131,11 +131,21 @@ describe("getEventDocumentUrl", () => {
       avoid_water: false,
       prefer_scenic: true,
     })).resolves.toEqual([proposal]);
+    await expect(customizeWalkRoute(8, {
+      points: proposal.points,
+      via_point: { latitude: 48.858, longitude: 2.36 },
+      route_type: 'loop',
+      avoid_roads: true,
+      avoid_water: false,
+      prefer_scenic: true,
+      target_distance_meters: 4_000,
+    })).resolves.toEqual(proposal);
     await expect(getWalkRoutePlan(8)).resolves.toEqual(plan);
     await expect(saveWalkRoutePlan(8, proposal)).resolves.toEqual(plan);
     await deleteWalkRoutePlan(8);
 
     expect(mocks.post).toHaveBeenCalledWith('/events/8/walk-route-proposals', expect.any(Object));
+    expect(mocks.post).toHaveBeenCalledWith('/events/8/walk-route-customization', expect.any(Object));
     expect(mocks.get).toHaveBeenCalledWith('/events/8/walk-route-plan');
     expect(mocks.put).toHaveBeenCalledWith('/events/8/walk-route-plan', proposal);
     expect(mocks.delete).toHaveBeenCalledWith('/events/8/walk-route-plan');

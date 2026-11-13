@@ -3,7 +3,7 @@ import type { IconName } from '@/shared/components/ui/icons';
 import type {
   createEventSchema, eventHighlightSchema, eventSchema, patchEventSchema, recurrenceScopeSchema, updateEventSchema,
   generateWalkRouteProposalsSchema, walkPointSchema, walkRouteHighlightSchema, walkRoutePlanSchema, walkRoutePointSchema,
-  walkRouteProposalSchema, walkSessionSchema,
+  customizeWalkRouteSchema, walkRouteProposalSchema, walkSessionSchema,
 } from '../schemas/event';
 
 export type Event = z.infer<typeof eventSchema>;
@@ -19,6 +19,7 @@ export type WalkRouteHighlight = z.infer<typeof walkRouteHighlightSchema>;
 export type WalkRouteProposal = z.infer<typeof walkRouteProposalSchema>;
 export type WalkRoutePlan = z.infer<typeof walkRoutePlanSchema>;
 export type GenerateWalkRouteProposalsInput = z.infer<typeof generateWalkRouteProposalsSchema>;
+export type CustomizeWalkRouteInput = z.infer<typeof customizeWalkRouteSchema>;
 export type MappedEvent = Event & {
   icon: IconName;
   color: string;

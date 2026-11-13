@@ -133,6 +133,7 @@ Présente météo, Aujourd'hui, Prochains jours et Objectifs en cours. Chaque mo
 - Compact : calendrier condensé puis liste ; le même détail devient un panneau plein écran au-dessus du shell, avec contenu défilant et actions toujours accessibles.
 - Création/modification couvre les sept types, récurrence, animaux, groupes, dossier médical et documents.
 - Une série demande la portée occurrence/suivantes/série avant mutation complète ou suppression.
+- Pour une Balade Premium, la préparation d’itinéraire permet de modifier une proposition ou de partir d’un tracé vide. Un clic sur la carte ajoute un passage ou désigne une portion à éviter ; des boutons de points remarquables et de portions offrent la même action sans geste précis. Annuler la dernière modification, restaurer le tracé initial et abandonner après confirmation restent disponibles. La source, la distance, la durée et le pourcentage de voies automobiles sont actualisés après chaque recalcul.
 
 ### Animaux
 

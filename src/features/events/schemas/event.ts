@@ -227,3 +227,25 @@ export const generateWalkRouteProposalsSchema = z.object({
     context.addIssue({ code: 'custom', message: 'La durée minimale doit précéder la durée maximale.' });
   }
 });
+
+export const customizeWalkRouteSchema = z.object({
+  points: z.array(walkRoutePointSchema).max(10_000).default([]),
+  control_points: z.array(walkRoutePointSchema).max(20).optional(),
+  via_point: walkRoutePointSchema.optional(),
+  avoid_point: walkRoutePointSchema.optional(),
+  route_type: z.enum(['loop', 'one_way', 'out_and_back']),
+  avoid_roads: z.boolean(),
+  avoid_water: z.boolean(),
+  prefer_scenic: z.boolean(),
+  target_distance_meters: z.number().int().min(1_000).max(30_000),
+  attribution: z.string().max(500).nullable().optional(),
+  license: z.string().max(150).nullable().optional(),
+  source_url: z.string().url().max(2_000).nullable().optional(),
+}).strict().superRefine((value, context) => {
+  if (value.points.length < 2 && (value.control_points?.length ?? 0) < 2) {
+    context.addIssue({ code: 'custom', message: 'Un tracé ou au moins deux points de contrôle sont requis.' });
+  }
+  if (value.via_point && value.avoid_point) {
+    context.addIssue({ code: 'custom', message: 'Un seul passage peut être ajouté ou évité à la fois.' });
+  }
+});

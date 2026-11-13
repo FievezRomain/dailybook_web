@@ -30,7 +30,19 @@ function routeGeoJson(points: WalkRoutePoint[]) {
   }
 }
 
-export function WalkPlanMap({ points, highlights = [], planned = true }: { points: WalkRoutePoint[]; highlights?: WalkRouteHighlight[]; planned?: boolean }) {
+export function WalkPlanMap({
+  points,
+  highlights = [],
+  planned = true,
+  onPointSelect,
+  editPoint,
+}: {
+  points: WalkRoutePoint[];
+  highlights?: WalkRouteHighlight[];
+  planned?: boolean;
+  onPointSelect?: (point: WalkRoutePoint) => void;
+  editPoint?: WalkRoutePoint;
+}) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
 
@@ -45,6 +57,7 @@ export function WalkPlanMap({ points, highlights = [], planned = true }: { point
       attributionControl: false,
     })
     mapRef.current = map
+    if (onPointSelect) map.getCanvas().style.cursor = 'crosshair'
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right')
     map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: '© IGN — Géoplateforme' }))
     map.on('load', () => {
@@ -62,7 +75,7 @@ export function WalkPlanMap({ points, highlights = [], planned = true }: { point
         },
         paint: {
           'line-color': resolvePrimaryColor(container),
-          'line-width': 5,
+          'line-width': planned ? 3 : 4,
           ...(planned ? { 'line-dasharray': [2, 1.5] } : {}),
         },
       })
@@ -82,6 +95,14 @@ export function WalkPlanMap({ points, highlights = [], planned = true }: { point
           .setPopup(new maplibregl.Popup({ offset: 14 }).setDOMContent(popupContent))
           .addTo(map)
       })
+      if (editPoint) {
+        const editElement = document.createElement('span')
+        editElement.className = 'block size-5 rounded-full border-2 border-background bg-destructive shadow-md'
+        editElement.setAttribute('aria-label', 'Point sélectionné pour modifier le tracé')
+        new maplibregl.Marker({ element: editElement })
+          .setLngLat([editPoint.longitude, editPoint.latitude])
+          .addTo(map)
+      }
       const bounds = points.reduce(
         (value, point) => value.extend([point.longitude, point.latitude]),
         new maplibregl.LngLatBounds(
@@ -91,11 +112,14 @@ export function WalkPlanMap({ points, highlights = [], planned = true }: { point
       )
       map.fitBounds(bounds, { padding: 36, maxZoom: 16, duration: 0 })
     })
+    if (onPointSelect) {
+      map.on('click', (event) => onPointSelect({ latitude: event.lngLat.lat, longitude: event.lngLat.lng }))
+    }
     return () => {
       mapRef.current = null
       map.remove()
     }
-  }, [highlights, planned, points])
+  }, [editPoint, highlights, onPointSelect, planned, points])
 
   return <div
     ref={containerRef}

@@ -1,10 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Check, MapPinned, Route, Trash2 } from 'lucide-react'
+import { Check, MapPinned, Pencil, RotateCcw, Route, Trash2, Undo2 } from 'lucide-react'
 
 import { useWalkRoutePlan, useWalkRoutePlanMutations } from '@/features/events/hooks/use-events'
-import type { WalkRouteProposal } from '@/features/events/types/event'
+import type { WalkRoutePoint, WalkRouteProposal } from '@/features/events/types/event'
 import {
   DEFAULT_WALK_ROUTE_FILTERS,
   buildWalkRouteFilterPayload,
@@ -30,6 +30,12 @@ const SORT_OPTIONS = [
   { value: 'less_roads' as const, label: 'Moins de routes' },
   { value: 'highlights' as const, label: 'Lieux remarquables' },
 ]
+type RouteEditorMode = 'via' | 'avoid'
+
+function representativeRoutePoints(points: WalkRoutePoint[]) {
+  if (points.length < 4) return points.slice(1, -1)
+  return [0.25, 0.5, 0.75].map((ratio) => points[Math.min(points.length - 2, Math.round((points.length - 1) * ratio))])
+}
 
 function distanceLabel(meters: number) {
   return `${(meters / 1_000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} km`
@@ -90,8 +96,14 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
   const [avoidWater, setAvoidWater] = useState(false)
   const [preferScenic, setPreferScenic] = useState(false)
   const [proposals, setProposals] = useState<WalkRouteProposal[]>([])
+  const [editorRoute, setEditorRoute] = useState<WalkRouteProposal>()
+  const [editorOriginal, setEditorOriginal] = useState<WalkRouteProposal>()
+  const [editorHistory, setEditorHistory] = useState<WalkRouteProposal[]>([])
+  const [editorMode, setEditorMode] = useState<RouteEditorMode>('via')
+  const [editorPoint, setEditorPoint] = useState<WalkRoutePoint>()
   const [error, setError] = useState<string>()
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const [editorCloseOpen, setEditorCloseOpen] = useState(false)
   const positionRef = useRef<GeolocationCoordinates | undefined>(undefined)
   const generationRef = useRef(0)
   const requestedRef = useRef(false)
@@ -130,6 +142,86 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
     }
   }, [avoidRoads, avoidWater, filters, preferScenic, proposeRoutes, routeType])
 
+  const openEditor = (route: WalkRouteProposal) => {
+    setEditing(true)
+    setEditorRoute(route)
+    setEditorOriginal(route)
+    setEditorHistory([])
+    setEditorMode('via')
+    setEditorPoint(undefined)
+    setError(undefined)
+  }
+
+  const createCustomRoute = async () => {
+    setError(undefined)
+    try {
+      let coordinates = positionRef.current
+      if (!coordinates) {
+        const position = await currentPosition()
+        coordinates = position.coords
+        positionRef.current = coordinates
+      }
+      const start = { latitude: coordinates.latitude, longitude: coordinates.longitude }
+      openEditor({
+        provider: 'vasco-custom',
+        name: 'Mon tracé',
+        route_type: routeType,
+        avoid_roads: avoidRoads,
+        avoid_water: avoidWater,
+        prefer_scenic: preferScenic,
+        highlights: [],
+        points: [start, { ...start }],
+        distance_meters: 0,
+        duration_seconds: 0,
+        target_distance_meters: buildWalkRouteFilterPayload(filters).target_distance_meters,
+        attribution: 'Vasco · tracé personnalisé recalculé avec IGN — Géoplateforme',
+        official: false,
+      })
+    } catch {
+      setError('Impossible d’obtenir votre position. Autorisez la localisation puis réessayez.')
+    }
+  }
+
+  const recalculateEditorRoute = async () => {
+    if (!editorRoute || !editorPoint) return
+    setError(undefined)
+    const isEmptyDraft = editorRoute.distance_meters === 0
+    const start = editorRoute.points[0]
+    const controlPoints = isEmptyDraft
+      ? editorRoute.route_type === 'loop'
+        ? [start, editorPoint, start]
+        : [start, editorPoint]
+      : undefined
+    try {
+      const customized = await mutations.customize.mutateAsync({
+        points: isEmptyDraft ? [] : editorRoute.points,
+        control_points: controlPoints,
+        ...(isEmptyDraft ? {} : editorMode === 'via' ? { via_point: editorPoint } : { avoid_point: editorPoint }),
+        route_type: editorRoute.route_type,
+        avoid_roads: editorRoute.avoid_roads,
+        avoid_water: editorRoute.avoid_water,
+        prefer_scenic: editorRoute.prefer_scenic,
+        target_distance_meters: editorRoute.target_distance_meters,
+        attribution: editorRoute.attribution,
+        license: editorRoute.license,
+        source_url: editorRoute.source_url,
+      })
+      setEditorHistory((history) => [...history, editorRoute])
+      setEditorRoute(customized)
+      setEditorPoint(undefined)
+    } catch (customizationError) {
+      setError(customizationError instanceof WebApiError ? customizationError.message : 'Impossible de recalculer ce passage.')
+    }
+  }
+
+  const closeEditor = () => {
+    setEditorRoute(undefined)
+    setEditorOriginal(undefined)
+    setEditorHistory([])
+    setEditorPoint(undefined)
+    setError(undefined)
+  }
+
   useEffect(() => {
     if (!requestedRef.current || !positionRef.current) return
     const timeout = window.setTimeout(() => void generate(), 500)
@@ -141,6 +233,7 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
     try {
       await mutations.save.mutateAsync(proposal)
       setEditing(false)
+      closeEditor()
       setProposals([])
     } catch {
       setError('L’itinéraire n’a pas pu être enregistré. Réessayez.')
@@ -190,6 +283,7 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
         {locked
           ? <p className="text-sm text-muted-foreground">Cet itinéraire ne peut plus être modifié car le suivi GPS a déjà démarré.</p>
           : <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => openEditor(plan.data)}><Pencil aria-hidden="true" />Modifier le tracé</Button>
             <Button variant="outline" onClick={() => {
               const requestedType = plan.data.route_type === 'one_way' ? 'one_way' : 'loop'
               setEditing(true)
@@ -205,6 +299,55 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
             }}><Route aria-hidden="true" />Changer</Button>
             <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={() => setDeleteOpen(true)}><Trash2 aria-hidden="true" />Supprimer</Button>
           </div>}
+      </div> : editorRoute ? <div className="mt-4 space-y-4">
+        <div>
+          <h4 className="font-semibold">{editorRoute.distance_meters ? 'Ajuster le parcours' : 'Créer mon tracé'}</h4>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {editorMode === 'via' ? 'Cliquez sur la carte pour imposer un passage.' : 'Cliquez sur la portion à retirer : IGN calculera un détour praticable.'}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant={editorMode === 'via' ? 'default' : 'outline'} aria-pressed={editorMode === 'via'} onClick={() => { setEditorMode('via'); setEditorPoint(undefined) }}>Passer par ici</Button>
+          <Button size="sm" variant={editorMode === 'avoid' ? 'default' : 'outline'} aria-pressed={editorMode === 'avoid'} disabled={!editorRoute.distance_meters} onClick={() => { setEditorMode('avoid'); setEditorPoint(undefined) }}>Éviter un passage</Button>
+        </div>
+        <WalkPlanMap points={editorRoute.points} highlights={editorRoute.highlights} onPointSelect={setEditorPoint} editPoint={editorPoint} />
+        {editorRoute.distance_meters > 0 && <div>
+          <p className="text-sm font-medium">{distanceLabel(editorRoute.distance_meters)} · {durationLabel(editorRoute.duration_seconds)}{editorRoute.road_percentage == null ? '' : ` · ${Math.round(editorRoute.road_percentage)} % de voies automobiles`}</p>
+          {editorRoute.attribution && <p className="text-xs text-muted-foreground">Source : {editorRoute.attribution}{editorRoute.license ? ` · ${editorRoute.license}` : ''}</p>}
+        </div>}
+        {editorMode === 'via' && editorRoute.highlights.length > 0 && <div>
+          <p className="text-sm font-medium text-muted-foreground">Passages accessibles proposés</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {editorRoute.highlights.slice(0, 4).map((highlight) => <Button key={`${highlight.name}-${highlight.latitude}-${highlight.longitude}`} size="sm" variant={editorPoint?.latitude === highlight.latitude && editorPoint?.longitude === highlight.longitude ? 'default' : 'outline'} onClick={() => setEditorPoint({ latitude: highlight.latitude, longitude: highlight.longitude })}>{highlight.name}</Button>)}
+          </div>
+        </div>}
+        {editorMode === 'avoid' && <div>
+          <p className="text-sm font-medium text-muted-foreground">Ou choisissez une portion sans utiliser la carte</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {representativeRoutePoints(editorRoute.points).map((point, index) => <Button key={`${point.latitude}-${point.longitude}-${index}`} size="sm" variant={editorPoint?.latitude === point.latitude && editorPoint?.longitude === point.longitude ? 'default' : 'outline'} aria-label={`Éviter la portion ${index + 1} du parcours`} onClick={() => setEditorPoint(point)}>Portion {index + 1}</Button>)}
+          </div>
+        </div>}
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => void recalculateEditorRoute()} disabled={!editorPoint || mutations.customize.isPending}>{mutations.customize.isPending ? 'Recalcul en cours…' : editorMode === 'avoid' ? 'Recalculer sans ce passage' : 'Recalculer par ce point'}</Button>
+          <Button variant="outline" onClick={() => void choose(editorRoute)} disabled={!editorRoute.distance_meters || mutations.save.isPending}>Utiliser ce tracé</Button>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="ghost" disabled={!editorHistory.length} onClick={() => {
+            const previous = editorHistory.at(-1)
+            if (!previous) return
+            setEditorRoute(previous)
+            setEditorHistory((history) => history.slice(0, -1))
+            setEditorPoint(undefined)
+          }}><Undo2 aria-hidden="true" />Annuler la dernière modification</Button>
+          <Button size="sm" variant="ghost" disabled={!editorOriginal || editorRoute === editorOriginal} onClick={() => {
+            if (!editorOriginal) return
+            setEditorRoute(editorOriginal)
+            setEditorHistory([])
+            setEditorPoint(undefined)
+          }}><RotateCcw aria-hidden="true" />Tracé initial</Button>
+          <Button size="sm" variant="ghost" onClick={() => setEditorCloseOpen(true)}>Fermer l’éditeur</Button>
+        </div>
       </div> : <div className="mt-4 space-y-4">
         <div>
           <p className="text-sm font-semibold">Type de parcours</p>
@@ -269,12 +412,18 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
           <p className="mt-2 text-xs leading-5 text-muted-foreground">Les routes sont évitées autant que le réseau le permet. Les ponts identifiés sont exclus. Les parcours remarquables sont classés selon les lieux et points d’intérêt IGN proches.</p>
         </div>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <Button onClick={() => { requestedRef.current = true; void generate() }} disabled={mutations.propose.isPending}>{mutations.propose.isPending ? 'Calcul en cours…' : 'Proposer des itinéraires'}</Button>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => { requestedRef.current = true; void generate() }} disabled={mutations.propose.isPending}>{mutations.propose.isPending ? 'Calcul en cours…' : 'Proposer des itinéraires'}</Button>
+          <Button variant="outline" onClick={() => void createCustomRoute()}><Pencil aria-hidden="true" />Créer mon propre tracé</Button>
+        </div>
         {proposals.map((proposal) => <article key={proposal.name} className="space-y-3 rounded-[18px] border p-4">
           <div><h4 className="font-semibold">{proposal.name}</h4><p className="text-sm text-muted-foreground">{distanceLabel(proposal.distance_meters)} · environ {durationLabel(proposal.duration_seconds)}</p>{preferenceLabel(proposal) && <p className="text-sm text-muted-foreground">{preferenceLabel(proposal)}</p>}{avoidRoads && <p className="text-sm font-medium">{proposal.road_percentage == null ? 'Part de voies automobiles non estimée' : `${Math.round(proposal.road_percentage)} % de voies automobiles`}</p>}{proposal.destination_label && <p className="text-sm text-muted-foreground">Arrivée : {proposal.destination_label}</p>}{proposal.attribution && <p className="text-xs text-muted-foreground">Source : {proposal.attribution}{proposal.license ? ` · ${proposal.license}` : ''}</p>}{proposal.route_type === 'out_and_back' && <p className="mt-2 text-sm font-medium text-muted-foreground">Solution de secours : aucune vraie boucle proche de cette distance n’a été trouvée. Ce parcours revient sur une partie du chemin.</p>}</div>
           <WalkPlanMap points={proposal.points} highlights={proposal.highlights} />
           <RouteHighlights highlights={proposal.highlights} />
-          <Button className="w-full" onClick={() => void choose(proposal)} disabled={mutations.save.isPending}>Choisir cet itinéraire</Button>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Button variant="outline" onClick={() => openEditor(proposal)}><Pencil aria-hidden="true" />Modifier le tracé</Button>
+            <Button onClick={() => void choose(proposal)} disabled={mutations.save.isPending}>Choisir cet itinéraire</Button>
+          </div>
         </article>)}
         {plan.data && <Button variant="ghost" onClick={() => { setEditing(false); setProposals([]); setError(undefined) }}>Annuler</Button>}
       </div>}
@@ -286,6 +435,17 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
       confirmLabel="Supprimer l’itinéraire"
       onCancel={() => { if (!mutations.remove.isPending) setDeleteOpen(false) }}
       onConfirm={() => void remove()}
+    />
+    <ConfirmDialog
+      open={editorCloseOpen}
+      title="Abandonner les modifications ?"
+      description="Le tracé en cours et les points ajoutés depuis l’ouverture de l’éditeur seront perdus."
+      confirmLabel="Abandonner"
+      onCancel={() => setEditorCloseOpen(false)}
+      onConfirm={() => {
+        setEditorCloseOpen(false)
+        closeEditor()
+      }}
     />
   </>
 }
