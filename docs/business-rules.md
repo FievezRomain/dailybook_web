@@ -104,5 +104,6 @@ L’achat d’un abonnement est réalisé sur le site marchand WordPress, jamais
 Toute nouvelle règle est d’abord définie dans la documentation produit commune et sécurisée dans le backend. Les clients web et mobile sont ensuite alignés, avec des interactions propres à leur plateforme.
 - Le suivi GPS et la préparation d’itinéraire sont réservés aux comptes Premium et aux événements de type Balade.
 - L’auteur peut enregistrer un seul itinéraire préparé par balade ; le supprimer ne supprime jamais le tracé GPS réellement effectué.
-- Le parcours préparé peut être une boucle fermée sur le départ ou un aller simple ; toute session GPS existante rend ensuite ce parcours immuable.
+- Le parcours préparé peut être une vraie boucle, un aller simple avec destination nommée ou un aller-retour de secours explicitement signalé ; toute session GPS existante rend ensuite ce parcours immuable.
+- Une vraie boucle reste à ±20 % de la distance demandée et ne doit pas reposer principalement sur des portions parcourues dans les deux sens.
 - Le web peut préparer l’itinéraire et consulter ou supprimer le tracé final, mais l’enregistrement GPS reste exclusivement mobile.

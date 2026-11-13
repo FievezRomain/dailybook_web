@@ -96,6 +96,10 @@ describe("getEventDocumentUrl", () => {
       resource: 'bdtopo-pgr',
       name: 'Boucle nature',
       route_type: 'loop' as const,
+    avoid_roads: true,
+    avoid_water: false,
+    prefer_scenic: true,
+    destination_label: null,
       points: [
         { latitude: 48.8566, longitude: 2.3522 },
         { latitude: 48.8576, longitude: 2.3622 },
@@ -115,6 +119,9 @@ describe("getEventDocumentUrl", () => {
       start_longitude: 2.3522,
       target_distance_meters: 4_000,
       route_type: 'loop',
+      avoid_roads: true,
+      avoid_water: false,
+      prefer_scenic: true,
     })).resolves.toEqual([proposal]);
     await expect(getWalkRoutePlan(8)).resolves.toEqual(plan);
     await expect(saveWalkRoutePlan(8, proposal)).resolves.toEqual(plan);
