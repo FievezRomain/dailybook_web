@@ -100,6 +100,9 @@ describe("getEventDocumentUrl", () => {
     avoid_water: false,
     prefer_scenic: true,
     destination_label: null,
+    highlights: [
+      { name: 'les Barons', category: 'lieu-dit habité', latitude: 46.7675, longitude: 2.7338 },
+    ],
       points: [
         { latitude: 48.8566, longitude: 2.3522 },
         { latitude: 48.8576, longitude: 2.3622 },

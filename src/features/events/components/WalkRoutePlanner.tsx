@@ -41,6 +41,16 @@ function routeTypeLabel(routeType: WalkRouteProposal['route_type']) {
   return 'Boucle'
 }
 
+function RouteHighlights({ highlights }: Pick<WalkRouteProposal, 'highlights'>) {
+  if (!highlights.length) return null
+  return <div className="space-y-1">
+    <p className="text-sm font-semibold">À découvrir sur le parcours</p>
+    <ul className="space-y-1 text-sm text-muted-foreground">
+      {highlights.map((highlight) => <li key={`${highlight.name}-${highlight.latitude}-${highlight.longitude}`}>{highlight.name} · {highlight.category}</li>)}
+    </ul>
+  </div>
+}
+
 function currentPosition() {
   return new Promise<GeolocationPosition>((resolve, reject) => {
     if (!navigator.geolocation) {
@@ -154,7 +164,8 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
 
       {plan.data && !editing ? <div className="mt-4 space-y-4">
         <div><p className="font-semibold">{plan.data.name}</p><p className="text-sm text-muted-foreground">{routeTypeLabel(plan.data.route_type)} · {distanceLabel(plan.data.distance_meters)} · environ {durationLabel(plan.data.duration_seconds)}</p>{preferenceLabel(plan.data) && <p className="text-sm text-muted-foreground">{preferenceLabel(plan.data)}</p>}{plan.data.destination_label && <p className="text-sm text-muted-foreground">Arrivée : {plan.data.destination_label}</p>}</div>
-        <WalkPlanMap points={plan.data.points} />
+        <WalkPlanMap points={plan.data.points} highlights={plan.data.highlights} />
+        <RouteHighlights highlights={plan.data.highlights} />
         {locked
           ? <p className="text-sm text-muted-foreground">Cet itinéraire ne peut plus être modifié car le suivi GPS a déjà démarré.</p>
           : <div className="flex flex-wrap gap-2">
@@ -207,7 +218,8 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
         <Button onClick={() => void generate()} disabled={mutations.propose.isPending}>{mutations.propose.isPending ? 'Calcul en cours…' : 'Proposer des itinéraires'}</Button>
         {proposals.map((proposal) => <article key={proposal.name} className="space-y-3 rounded-[18px] border p-4">
           <div><h4 className="font-semibold">{proposal.name}</h4><p className="text-sm text-muted-foreground">{distanceLabel(proposal.distance_meters)} · environ {durationLabel(proposal.duration_seconds)}</p>{preferenceLabel(proposal) && <p className="text-sm text-muted-foreground">{preferenceLabel(proposal)}</p>}{proposal.destination_label && <p className="text-sm text-muted-foreground">Arrivée : {proposal.destination_label}</p>}{proposal.route_type === 'out_and_back' && <p className="mt-2 text-sm font-medium text-muted-foreground">Solution de secours : aucune vraie boucle proche de cette distance n’a été trouvée. Ce parcours revient sur une partie du chemin.</p>}</div>
-          <WalkPlanMap points={proposal.points} />
+          <WalkPlanMap points={proposal.points} highlights={proposal.highlights} />
+          <RouteHighlights highlights={proposal.highlights} />
           <Button className="w-full" onClick={() => void choose(proposal)} disabled={mutations.save.isPending}>Choisir cet itinéraire</Button>
         </article>)}
         {plan.data && <Button variant="ghost" onClick={() => { setEditing(false); setProposals([]); setError(undefined) }}>Annuler</Button>}

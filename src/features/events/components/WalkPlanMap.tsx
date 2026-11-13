@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 import * as maplibregl from 'maplibre-gl'
 
-import type { WalkRoutePoint } from '@/features/events/types/event'
+import type { WalkRouteHighlight, WalkRoutePoint } from '@/features/events/types/event'
 
 const IGN_STYLE_URL = 'https://data.geopf.fr/annexes/ressources/vectorTiles/styles/PLAN.IGN/standard.json'
 const ROUTE_SOURCE_ID = 'vasco-walk-route'
@@ -30,7 +30,7 @@ function routeGeoJson(points: WalkRoutePoint[]) {
   }
 }
 
-export function WalkPlanMap({ points, planned = true }: { points: WalkRoutePoint[]; planned?: boolean }) {
+export function WalkPlanMap({ points, highlights = [], planned = true }: { points: WalkRoutePoint[]; highlights?: WalkRouteHighlight[]; planned?: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
 
@@ -66,6 +66,22 @@ export function WalkPlanMap({ points, planned = true }: { points: WalkRoutePoint
           ...(planned ? { 'line-dasharray': [2, 1.5] } : {}),
         },
       })
+      highlights.forEach((highlight) => {
+        const markerElement = document.createElement('button')
+        markerElement.type = 'button'
+        markerElement.className = 'size-5 rounded-full border-2 border-background bg-accent-foreground shadow-md'
+        markerElement.setAttribute('aria-label', `${highlight.name}, ${highlight.category}`)
+        const popupContent = document.createElement('div')
+        const popupTitle = document.createElement('strong')
+        popupTitle.textContent = highlight.name
+        const popupCategory = document.createElement('p')
+        popupCategory.textContent = highlight.category
+        popupContent.append(popupTitle, popupCategory)
+        new maplibregl.Marker({ element: markerElement })
+          .setLngLat([highlight.longitude, highlight.latitude])
+          .setPopup(new maplibregl.Popup({ offset: 14 }).setDOMContent(popupContent))
+          .addTo(map)
+      })
       const bounds = points.reduce(
         (value, point) => value.extend([point.longitude, point.latitude]),
         new maplibregl.LngLatBounds(
@@ -79,7 +95,7 @@ export function WalkPlanMap({ points, planned = true }: { points: WalkRoutePoint
       mapRef.current = null
       map.remove()
     }
-  }, [planned, points])
+  }, [highlights, planned, points])
 
   return <div
     ref={containerRef}

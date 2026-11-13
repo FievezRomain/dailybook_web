@@ -161,6 +161,13 @@ export const walkRoutePointSchema = z.object({
   longitude: z.number().min(-180).max(180),
 });
 
+export const walkRouteHighlightSchema = z.object({
+  name: z.string().min(1).max(150),
+  category: z.string().min(1).max(100),
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+});
+
 export const walkRouteProposalSchema = z.object({
   provider: z.string().min(1).max(50),
   resource: z.string().min(1).optional(),
@@ -170,6 +177,7 @@ export const walkRouteProposalSchema = z.object({
   avoid_water: z.boolean(),
   prefer_scenic: z.boolean(),
   destination_label: z.string().max(250).nullable().optional(),
+  highlights: z.array(walkRouteHighlightSchema).max(20),
   points: z.array(walkRoutePointSchema).min(2).max(10_000),
   distance_meters: z.number().min(0).max(100_000),
   duration_seconds: z.number().int().min(0).max(172_800),
