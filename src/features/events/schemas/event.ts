@@ -155,3 +155,34 @@ export const walkSessionSchema = z.object({
   moving_duration_seconds: z.number().int().nonnegative(),
   average_speed_mps: z.number().nonnegative(),
 });
+
+export const walkRoutePointSchema = z.object({
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+});
+
+export const walkRouteProposalSchema = z.object({
+  provider: z.string().min(1).max(50),
+  resource: z.string().min(1).optional(),
+  name: z.string().min(1).max(100),
+  points: z.array(walkRoutePointSchema).min(2).max(10_000),
+  distance_meters: z.number().min(0).max(100_000),
+  duration_seconds: z.number().int().min(0).max(172_800),
+  target_distance_meters: z.number().int().min(1_000).max(30_000),
+});
+
+export const walkRouteProposalListSchema = z.array(walkRouteProposalSchema).min(1).max(3);
+
+export const walkRoutePlanSchema = walkRouteProposalSchema.extend({
+  id: positiveId,
+  event_id: positiveId,
+  owner_id: positiveId,
+  created_at: z.string().datetime({ offset: true }).optional(),
+  updated_at: z.string().datetime({ offset: true }).optional(),
+});
+
+export const generateWalkRouteProposalsSchema = z.object({
+  start_latitude: z.number().min(-90).max(90),
+  start_longitude: z.number().min(-180).max(180),
+  target_distance_meters: z.number().int().min(1_000).max(30_000),
+}).strict();

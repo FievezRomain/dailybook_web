@@ -6,6 +6,7 @@ import { Clock3, Gauge, Route, Share2, Trash2 } from 'lucide-react'
 import type { WalkPoint, WalkSession } from '@/features/events/types/event'
 import { protectWalkRouteForShare, WALK_SHARE_PRIVACY_RADIUS_METERS } from '@/features/events/utils/walk-share-privacy'
 import { Button } from '@/shared/components/ui/button'
+import { WalkPlanMap } from './WalkPlanMap'
 
 type WalkRouteSummaryProps = {
   eventName: string
@@ -89,7 +90,6 @@ function downloadFile(file: File) {
 export function WalkRouteSummary({ eventName, session, onDelete }: WalkRouteSummaryProps) {
   const [shareFeedback, setShareFeedback] = useState<string>()
   const [hideShareEndpoints, setHideShareEndpoints] = useState(true)
-  const geometry = useMemo(() => routeGeometry(session.points), [session.points])
   const sharedPoints = useMemo(
     () => hideShareEndpoints ? protectWalkRouteForShare(session.points) : session.points,
     [hideShareEndpoints, session.points],
@@ -137,15 +137,9 @@ export function WalkRouteSummary({ eventName, session, onDelete }: WalkRouteSumm
         </div>
       </div>
       <div className="mt-3 overflow-hidden rounded-[22px] border bg-card shadow-sm">
-        <div className="event-detail-date aspect-[16/9] min-h-48 p-4">
-          {geometry ? (
-            <svg viewBox="0 0 100 100" role="img" aria-label="Tracé GPS simplifié de la balade" className="h-full w-full overflow-visible">
-              <polyline points={geometry} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-              <circle cx={geometry.split(' ')[0]?.split(',')[0]} cy={geometry.split(' ')[0]?.split(',')[1]} r="2.5" fill="currentColor" />
-              <circle cx={geometry.split(' ').at(-1)?.split(',')[0]} cy={geometry.split(' ').at(-1)?.split(',')[1]} r="3" fill="currentColor" stroke="white" strokeWidth="1" />
-            </svg>
-          ) : <div className="grid h-full place-items-center text-sm font-semibold opacity-75">Tracé insuffisant pour afficher le parcours.</div>}
-        </div>
+        {session.points.length >= 2
+          ? <WalkPlanMap points={session.points} planned={false} />
+          : <div className="grid h-60 place-items-center bg-muted text-sm font-semibold text-muted-foreground">Tracé insuffisant pour afficher le parcours.</div>}
         <dl className="grid grid-cols-3 divide-x border-t text-center">
           <div className="px-2 py-4"><Route aria-hidden="true" className="mx-auto mb-1 size-4 text-[var(--event-color)]" /><dt className="text-xs text-muted-foreground">Distance</dt><dd className="mt-1 text-sm font-bold">{distance}</dd></div>
           <div className="px-2 py-4"><Clock3 aria-hidden="true" className="mx-auto mb-1 size-4 text-[var(--event-color)]" /><dt className="text-xs text-muted-foreground">Durée</dt><dd className="mt-1 text-sm font-bold">{duration}</dd></div>

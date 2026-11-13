@@ -2,7 +2,8 @@ import type { z } from 'zod';
 import type { IconName } from '@/shared/components/ui/icons';
 import type {
   createEventSchema, eventHighlightSchema, eventSchema, patchEventSchema, recurrenceScopeSchema, updateEventSchema,
-  walkPointSchema, walkSessionSchema,
+  generateWalkRouteProposalsSchema, walkPointSchema, walkRoutePlanSchema, walkRoutePointSchema,
+  walkRouteProposalSchema, walkSessionSchema,
 } from '../schemas/event';
 
 export type Event = z.infer<typeof eventSchema>;
@@ -13,6 +14,10 @@ export type RecurrenceScope = z.infer<typeof recurrenceScopeSchema>;
 export type EventHighlight = z.infer<typeof eventHighlightSchema>;
 export type WalkPoint = z.infer<typeof walkPointSchema>;
 export type WalkSession = z.infer<typeof walkSessionSchema>;
+export type WalkRoutePoint = z.infer<typeof walkRoutePointSchema>;
+export type WalkRouteProposal = z.infer<typeof walkRouteProposalSchema>;
+export type WalkRoutePlan = z.infer<typeof walkRoutePlanSchema>;
+export type GenerateWalkRouteProposalsInput = z.infer<typeof generateWalkRouteProposalsSchema>;
 export type MappedEvent = Event & {
   icon: IconName;
   color: string;

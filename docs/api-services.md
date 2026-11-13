@@ -57,6 +57,8 @@ Les anciens modules `lib/apiClient.ts`, `lib/apiBack.ts` et `lib/axios.ts` ont �
 | `/api/events/highlights` | `/api/v1/events/highlights` | GET |
 | `/api/events/[id]/documents/[filename]` | `/api/v1/events/{id}/documents/{filename}` | GET, POST, DELETE |
 | `/api/events/[id]/walk-session` | `/api/v1/events/{id}/walk-session` | GET, DELETE |
+| `/api/events/[id]/walk-route-proposals` | `/api/v1/events/{id}/walk-route-proposals` | POST |
+| `/api/events/[id]/walk-route-plan` | `/api/v1/events/{id}/walk-route-plan` | GET, PUT, DELETE |
 | `/api/objectifs` | `/api/v1/objectifs` | GET, POST |
 | `/api/objectifs/[id]` | `/api/v1/objectifs/{id}` | PUT, DELETE |
 | `/api/objectifs/[id]/subtasks/[subtaskId]` | route backend identique | PATCH |
@@ -150,3 +152,5 @@ Les schémas doivent couvrir en particulier : identifiants numériques, dates IS
 - Ne pas mettre en cache partagé une réponse personnalisée.
 - Les URLs présignées expirent et ne doivent pas être persistées durablement.
 - Les entitlements sont rafraîchis après un refus Premium du backend.
+Le web peut demander au backend trois boucles piétonnes autour de la position autorisée par le navigateur, choisir une distance entre 2 et 10 km, puis enregistrer, remplacer ou supprimer un itinéraire préparé. Le navigateur ne contacte jamais directement l’API de navigation : FastAPI appelle la Géoplateforme IGN, normalise les coordonnées et conserve un seul plan par événement. La carte interactive MapLibre consomme le style officiel Plan IGN ; la CSP autorise uniquement `https://data.geopf.fr` pour ces ressources.
+

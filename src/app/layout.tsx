@@ -1,4 +1,5 @@
 import { quicksand } from '@/theme/fonts';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Metadata } from 'next';
 import { ReactNode } from 'react';
 import '@/app/globals.css'

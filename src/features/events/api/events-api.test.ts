@@ -18,7 +18,8 @@ vi.mock("@/shared/security/presigned-url", () => ({
 
 import {
   attachEventDocument, createEvent, deleteEvent, deleteEventDocument, getEventDocumentUrl,
-  getEventHighlights, getEvents, patchEvent, updateEvent,
+  deleteWalkRoutePlan, generateWalkRouteProposals, getEventHighlights, getEvents,
+  getWalkRoutePlan, patchEvent, saveWalkRoutePlan, updateEvent,
 } from "./events-api";
 
 const event = { id: 8, nom: 'Vaccin', dateevent: '2026-09-20', animaux: [3], eventtype: 'soins', state: 'À faire', documents: [], shared_groups: [], todisplay: true };
@@ -87,5 +88,39 @@ describe("getEventDocumentUrl", () => {
     expect(mocks.get).toHaveBeenCalledWith(
       '/events?date_from=2026-09-01&date_to=2026-09-30&animal_ids=3&event_types=soins&event_types=rdv&include_overdue_open=true&limit=100',
     );
+  });
+
+  it('valide la génération, la sélection et la suppression d’un itinéraire préparé', async () => {
+    const proposal = {
+      provider: 'ign-geoplateforme',
+      resource: 'bdtopo-pgr',
+      name: 'Boucle nature',
+      points: [
+        { latitude: 48.8566, longitude: 2.3522 },
+        { latitude: 48.8576, longitude: 2.3622 },
+      ],
+      distance_meters: 4_100,
+      duration_seconds: 3_600,
+      target_distance_meters: 4_000,
+    };
+    const plan = { ...proposal, id: 2, event_id: 8, owner_id: 4 };
+    mocks.post.mockResolvedValue({ data: [proposal] });
+    mocks.get.mockResolvedValue({ data: plan });
+    mocks.put.mockResolvedValue({ data: plan });
+    mocks.delete.mockResolvedValue({});
+
+    await expect(generateWalkRouteProposals(8, {
+      start_latitude: 48.8566,
+      start_longitude: 2.3522,
+      target_distance_meters: 4_000,
+    })).resolves.toEqual([proposal]);
+    await expect(getWalkRoutePlan(8)).resolves.toEqual(plan);
+    await expect(saveWalkRoutePlan(8, proposal)).resolves.toEqual(plan);
+    await deleteWalkRoutePlan(8);
+
+    expect(mocks.post).toHaveBeenCalledWith('/events/8/walk-route-proposals', expect.any(Object));
+    expect(mocks.get).toHaveBeenCalledWith('/events/8/walk-route-plan');
+    expect(mocks.put).toHaveBeenCalledWith('/events/8/walk-route-plan', proposal);
+    expect(mocks.delete).toHaveBeenCalledWith('/events/8/walk-route-plan');
   });
 });

@@ -29,6 +29,7 @@ import type { ImageSigned } from '@/types/image'
 import { Icon, type IconName } from '@/shared/components/ui/icons'
 import { useDeleteWalkSession, useWalkSession } from '@/features/events/hooks/use-events'
 import { WalkRouteSummary } from './WalkRouteSummary'
+import { WalkRoutePlanner } from './WalkRoutePlanner'
 import { WebApiError } from '@/shared/api/api-error'
 
 type EventDrawerProps = {
@@ -233,13 +234,16 @@ export const EventDrawer = ({ open, onClose, event, animals, onEdit, onDelete, o
 
             {event.eventtype === 'balade' && (
               walkSession.isPending ? <Skeleton className="h-72 w-full rounded-[22px]" />
-                : walkSession.data ? <WalkRouteSummary eventName={event.nom} session={walkSession.data} onDelete={() => setWalkDeleteOpen(true)} />
-                  : walkSession.error instanceof WebApiError && walkSession.error.status === 403 ? <section aria-labelledby="walk-route-premium-title" className="rounded-[22px] border bg-card p-5 shadow-sm"><h3 id="walk-route-premium-title" className="text-sm font-bold">Balades GPS Premium</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">Passez à Premium pour consulter le tracé, ses statistiques et le partager.</p></section>
-                    : walkSession.isError && (!(walkSession.error instanceof WebApiError) || walkSession.error.status !== 404) ? <section aria-labelledby="walk-route-error-title" className="rounded-[22px] border bg-card p-5 shadow-sm"><h3 id="walk-route-error-title" className="text-sm font-bold">Tracé temporairement indisponible</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">Réessayez dans quelques instants.</p></section>
-                  : <section aria-labelledby="walk-route-empty-title" className="rounded-[22px] border bg-card p-5 shadow-sm">
-                    <h3 id="walk-route-empty-title" className="text-sm font-bold">Aucun tracé GPS enregistré</h3>
-                    <p className="mt-1 text-sm leading-6 text-muted-foreground">Le parcours apparaîtra ici après son enregistrement depuis l’application mobile Vasco Premium.</p>
-                  </section>
+                : walkSession.error instanceof WebApiError && walkSession.error.status === 403 ? <section aria-labelledby="walk-route-premium-title" className="rounded-[22px] border bg-card p-5 shadow-sm"><h3 id="walk-route-premium-title" className="text-sm font-bold">Balades GPS Premium</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">Passez à Premium pour préparer un itinéraire, consulter le tracé, ses statistiques et le partager.</p></section>
+                  : <div className="space-y-4">
+                    <WalkRoutePlanner eventId={event.id} />
+                    {walkSession.data ? <WalkRouteSummary eventName={event.nom} session={walkSession.data} onDelete={() => setWalkDeleteOpen(true)} />
+                      : walkSession.isError && (!(walkSession.error instanceof WebApiError) || walkSession.error.status !== 404) ? <section aria-labelledby="walk-route-error-title" className="rounded-[22px] border bg-card p-5 shadow-sm"><h3 id="walk-route-error-title" className="text-sm font-bold">Tracé temporairement indisponible</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">Réessayez dans quelques instants.</p></section>
+                        : <section aria-labelledby="walk-route-empty-title" className="rounded-[22px] border bg-card p-5 shadow-sm">
+                          <h3 id="walk-route-empty-title" className="text-sm font-bold">Aucun tracé GPS enregistré</h3>
+                          <p className="mt-1 text-sm leading-6 text-muted-foreground">Le parcours réellement effectué apparaîtra ici après son enregistrement depuis l’application mobile Vasco Premium.</p>
+                        </section>}
+                  </div>
             )}
             {walkDeleteError && <p role="alert" className="text-sm text-destructive">{walkDeleteError}</p>}
 

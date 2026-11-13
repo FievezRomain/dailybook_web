@@ -102,3 +102,6 @@ L’achat d’un abonnement est réalisé sur le site marchand WordPress, jamais
 ## Évolution
 
 Toute nouvelle règle est d’abord définie dans la documentation produit commune et sécurisée dans le backend. Les clients web et mobile sont ensuite alignés, avec des interactions propres à leur plateforme.
+- Le suivi GPS et la préparation d’itinéraire sont réservés aux comptes Premium et aux événements de type Balade.
+- L’auteur peut enregistrer un seul itinéraire préparé par balade ; le supprimer ne supprime jamais le tracé GPS réellement effectué.
+- Le web peut préparer l’itinéraire et consulter ou supprimer le tracé final, mais l’enregistrement GPS reste exclusivement mobile.

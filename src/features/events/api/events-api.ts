@@ -1,8 +1,9 @@
 import { webApiClient } from '@/shared/api/web-api-client';
 import { validatePresignedUrl } from '@/shared/security/presigned-url';
-import { eventHighlightListSchema, eventListSchema, walkSessionSchema } from '../schemas/event';
+import { eventHighlightListSchema, eventListSchema, walkRoutePlanSchema, walkRouteProposalListSchema, walkSessionSchema } from '../schemas/event';
 import type {
-  CreateEventInput, PatchEventInput, RecurrenceScope, UpdateEventInput,
+  CreateEventInput, GenerateWalkRouteProposalsInput, PatchEventInput, RecurrenceScope,
+  UpdateEventInput, WalkRouteProposal,
 } from '../types/event';
 
 export type EventListQuery = {
@@ -72,4 +73,24 @@ export async function getWalkSession(eventId: number) {
 
 export async function deleteWalkSession(eventId: number) {
   await webApiClient.delete(`/events/${eventId}/walk-session`);
+}
+
+export async function getWalkRoutePlan(eventId: number) {
+  return walkRoutePlanSchema.parse((await webApiClient.get(`/events/${eventId}/walk-route-plan`)).data);
+}
+
+export async function generateWalkRouteProposals(eventId: number, input: GenerateWalkRouteProposalsInput) {
+  return walkRouteProposalListSchema.parse(
+    (await webApiClient.post(`/events/${eventId}/walk-route-proposals`, input)).data,
+  );
+}
+
+export async function saveWalkRoutePlan(eventId: number, plan: WalkRouteProposal) {
+  return walkRoutePlanSchema.parse(
+    (await webApiClient.put(`/events/${eventId}/walk-route-plan`, plan)).data,
+  );
+}
+
+export async function deleteWalkRoutePlan(eventId: number) {
+  await webApiClient.delete(`/events/${eventId}/walk-route-plan`);
 }

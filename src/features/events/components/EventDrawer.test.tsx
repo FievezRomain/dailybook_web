@@ -11,14 +11,25 @@ vi.mock('@/features/animals/components/AnimalAvatar', () => ({
   AnimalAvatar: ({ animal }: { animal: Animal }) => <span>{animal.nom}</span>,
 }))
 vi.mock('@/shared/components/feedback/MediaViewer', () => ({ MediaViewer: () => null }))
+vi.mock('./WalkPlanMap', () => ({ WalkPlanMap: () => <div aria-label="Carte IGN" /> }))
 const eventHooks = vi.hoisted(() => ({
   walkSession: { isPending: false, data: undefined as unknown },
+  walkRoutePlan: { isPending: false, isError: false, data: undefined as unknown },
   deleteWalk: vi.fn(async () => undefined),
+  proposeWalkRoute: vi.fn(async () => []),
+  saveWalkRoute: vi.fn(async () => undefined),
+  deleteWalkRoute: vi.fn(async () => undefined),
 }))
 
 vi.mock('@/features/events/hooks/use-events', () => ({
   useWalkSession: () => eventHooks.walkSession,
   useDeleteWalkSession: () => ({ isPending: false, mutateAsync: eventHooks.deleteWalk }),
+  useWalkRoutePlan: () => eventHooks.walkRoutePlan,
+  useWalkRoutePlanMutations: () => ({
+    propose: { isPending: false, mutateAsync: eventHooks.proposeWalkRoute },
+    save: { isPending: false, mutateAsync: eventHooks.saveWalkRoute },
+    remove: { isPending: false, mutateAsync: eventHooks.deleteWalkRoute },
+  }),
 }))
 
 const animal = { id: 2, nom: 'Aria', espece: 'Chat', provenance: 'owner' } as Animal
