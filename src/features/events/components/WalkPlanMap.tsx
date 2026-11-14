@@ -36,12 +36,18 @@ export function WalkPlanMap({
   planned = true,
   onPointSelect,
   editPoint,
+  controlPoints = [],
+  selectedControlPointIndex,
+  onControlPointSelect,
 }: {
   points: WalkRoutePoint[];
   highlights?: WalkRouteHighlight[];
   planned?: boolean;
   onPointSelect?: (point: WalkRoutePoint) => void;
   editPoint?: WalkRoutePoint;
+  controlPoints?: WalkRoutePoint[];
+  selectedControlPointIndex?: number;
+  onControlPointSelect?: (index: number) => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
@@ -103,6 +109,22 @@ export function WalkPlanMap({
           .setLngLat([editPoint.longitude, editPoint.latitude])
           .addTo(map)
       }
+      controlPoints.forEach((point, index) => {
+        const controlElement = document.createElement('button')
+        controlElement.type = 'button'
+        controlElement.className = selectedControlPointIndex === index
+          ? 'grid size-7 place-items-center rounded-full border-2 border-background bg-destructive text-xs font-bold text-destructive-foreground shadow-md'
+          : 'grid size-7 place-items-center rounded-full border-2 border-background bg-primary text-xs font-bold text-primary-foreground shadow-md'
+        controlElement.textContent = String(index + 1)
+        controlElement.setAttribute('aria-label', `Étape ${index + 1}, sélectionner pour la supprimer`)
+        controlElement.addEventListener('click', (event) => {
+          event.stopPropagation()
+          onControlPointSelect?.(index)
+        })
+        new maplibregl.Marker({ element: controlElement })
+          .setLngLat([point.longitude, point.latitude])
+          .addTo(map)
+      })
       const bounds = points.reduce(
         (value, point) => value.extend([point.longitude, point.latitude]),
         new maplibregl.LngLatBounds(
@@ -119,7 +141,7 @@ export function WalkPlanMap({
       mapRef.current = null
       map.remove()
     }
-  }, [editPoint, highlights, onPointSelect, planned, points])
+  }, [controlPoints, editPoint, highlights, onControlPointSelect, onPointSelect, planned, points, selectedControlPointIndex])
 
   return <div
     ref={containerRef}
