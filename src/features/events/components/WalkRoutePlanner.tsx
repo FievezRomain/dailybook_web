@@ -189,7 +189,6 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
         distance_meters: 0,
         duration_seconds: 0,
         target_distance_meters: 1_000,
-        attribution: 'Vasco · tracé personnalisé recalculé avec IGN — Géoplateforme',
         official: false,
       })
     } catch {
@@ -248,7 +247,9 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
       setDraftWaypoints([])
       setSelectedDraftPointIndex(undefined)
       setEditorMode('idle')
-      setEditorFeedback('Le parcours piéton a été calculé à partir de vos étapes.')
+      setEditorFeedback(customized.attribution?.includes('respectant vos marqueurs')
+        ? 'Le calcul IGN s’éloignait de vos passages : Vasco a conservé le tracé placé sur la carte.'
+        : 'Le parcours piéton a été calculé à partir de vos étapes.')
     } catch (customizationError) {
       setError(customizationError instanceof WebApiError ? customizationError.message : 'Impossible de calculer ce parcours.')
     }
