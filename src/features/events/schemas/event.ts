@@ -190,6 +190,7 @@ export const walkRouteProposalSchema = z.object({
 });
 
 export const walkRouteProposalListSchema = z.array(walkRouteProposalSchema).min(1).max(6);
+export const walkRouteLibrarySchema = z.array(walkRouteProposalSchema).max(12);
 
 export const walkRoutePlanSchema = walkRouteProposalSchema.extend({
   id: positiveId,
@@ -202,7 +203,7 @@ export const walkRoutePlanSchema = walkRouteProposalSchema.extend({
 export const generateWalkRouteProposalsSchema = z.object({
   start_latitude: z.number().min(-90).max(90),
   start_longitude: z.number().min(-180).max(180),
-  target_distance_meters: z.number().int().min(1_000).max(30_000),
+  target_distance_meters: z.number().int().min(1_000).max(30_000).optional(),
   filter_mode: z.enum(['distance', 'duration']),
   min_distance_meters: z.number().int().min(1_000).max(30_000).optional(),
   max_distance_meters: z.number().int().min(1_000).max(30_000).optional(),
@@ -237,7 +238,7 @@ export const customizeWalkRouteSchema = z.object({
   avoid_roads: z.boolean(),
   avoid_water: z.boolean(),
   prefer_scenic: z.boolean(),
-  target_distance_meters: z.number().int().min(1_000).max(30_000),
+  target_distance_meters: z.number().int().min(1_000).max(30_000).optional(),
   attribution: z.string().max(500).nullable().optional(),
   license: z.string().max(150).nullable().optional(),
   source_url: z.string().url().max(2_000).nullable().optional(),

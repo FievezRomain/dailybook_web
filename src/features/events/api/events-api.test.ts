@@ -19,7 +19,7 @@ vi.mock("@/shared/security/presigned-url", () => ({
 import {
   attachEventDocument, createEvent, customizeWalkRoute, deleteEvent, deleteEventDocument, getEventDocumentUrl,
   deleteWalkRoutePlan, generateWalkRouteProposals, getEventHighlights, getEvents,
-  getWalkRoutePlan, patchEvent, saveWalkRoutePlan, updateEvent,
+  getWalkRouteLibrary, getWalkRoutePlan, patchEvent, saveWalkRoutePlan, updateEvent,
 } from "./events-api";
 
 const event = { id: 8, nom: 'Vaccin', dateevent: '2026-09-20', animaux: [3], eventtype: 'soins', state: 'À faire', documents: [], shared_groups: [], todisplay: true };
@@ -138,7 +138,6 @@ describe("getEventDocumentUrl", () => {
       avoid_roads: true,
       avoid_water: false,
       prefer_scenic: true,
-      target_distance_meters: 4_000,
     })).resolves.toEqual(proposal);
     await expect(getWalkRoutePlan(8)).resolves.toEqual(plan);
     await expect(saveWalkRoutePlan(8, proposal)).resolves.toEqual(plan);
@@ -149,5 +148,29 @@ describe("getEventDocumentUrl", () => {
     expect(mocks.get).toHaveBeenCalledWith('/events/8/walk-route-plan');
     expect(mocks.put).toHaveBeenCalledWith('/events/8/walk-route-plan', proposal);
     expect(mocks.delete).toHaveBeenCalledWith('/events/8/walk-route-plan');
+  });
+
+  it('charge la bibliothèque des parcours déjà enregistrés', async () => {
+    const route = {
+      provider: 'vasco-user',
+      name: 'Mon parcours · Canal',
+      route_type: 'loop' as const,
+      avoid_roads: true,
+      avoid_water: false,
+      prefer_scenic: true,
+      highlights: [],
+      points: [
+        { latitude: 46.77, longitude: 2.72 },
+        { latitude: 46.78, longitude: 2.73 },
+      ],
+      distance_meters: 4_100,
+      duration_seconds: 3_600,
+      target_distance_meters: 4_000,
+      attribution: 'Mes parcours · IGN — Géoplateforme',
+    };
+    mocks.get.mockResolvedValueOnce({ data: [route] });
+
+    await expect(getWalkRouteLibrary(8)).resolves.toEqual([route]);
+    expect(mocks.get).toHaveBeenCalledWith('/events/8/walk-route-library');
   });
 });

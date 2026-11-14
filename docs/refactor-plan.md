@@ -337,6 +337,8 @@ Maintenance Éditeur de tracé GPS (13/11/2026) : mobile et web peuvent modifier
 
 Maintenance UX de l’éditeur GPS (14/11/2026) : une création vide accumule désormais plusieurs marqueurs localement, permet de sélectionner et retirer une étape, puis envoie tous les points dans un seul appel BFF. Aucun trait trompeur ne relie les marqueurs avant le calcul. Boucle et Aller simple restent visibles : la boucle revient automatiquement au départ et l’aller simple identifie son dernier marqueur comme arrivée. FastAPI respecte la limite IGN de quinze points intermédiaires en découpant les longues listes ; chaque portion repart du dernier point effectivement recalé par IGN et la fermeture vise le départ recalé avant fusion des géométries et métriques. La modification d’un parcours commence dans un état neutre : l’utilisateur choisit d’ajouter un passage ou d’éviter une portion, puis le clic sur la carte déclenche directement le recalcul et confirme le résultat.
 
+Maintenance Bibliothèque de parcours GPS (14/11/2026) : mobile et web proposent d’abord « Créer mon tracé » ou « Partir d’un parcours existant ». La création libre est indépendante des filtres min/max. Les parcours préparés par le même utilisateur sur ses balades précédentes sont chargés sans appel cartographique, conservent leur provenance et peuvent être réutilisés ou ouverts dans le même éditeur que les propositions IGN/DATAtourisme.
+
 - [ ] **Clôture de la phase 6** — tous les livrables et le critère de sortie sont vérifiés.
 
 - [ ] CI : lint, typecheck, tests, build, audit et E2E.

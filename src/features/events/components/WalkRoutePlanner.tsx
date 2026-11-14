@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, MapPinned, Pencil, RotateCcw, Route, Trash2, Undo2 } from 'lucide-react'
 
-import { useWalkRoutePlan, useWalkRoutePlanMutations } from '@/features/events/hooks/use-events'
+import { useWalkRouteLibrary, useWalkRoutePlan, useWalkRoutePlanMutations } from '@/features/events/hooks/use-events'
 import type { WalkRoutePoint, WalkRouteProposal } from '@/features/events/types/event'
 import {
   DEFAULT_WALK_ROUTE_FILTERS,
@@ -32,6 +32,7 @@ const SORT_OPTIONS = [
   { value: 'highlights' as const, label: 'Lieux remarquables' },
 ]
 type RouteEditorMode = 'idle' | 'via' | 'avoid'
+type PlannerMode = 'choice' | 'browse'
 
 function representativeRoutePoints(points: WalkRoutePoint[]) {
   if (points.length < 4) return points.slice(1, -1)
@@ -91,6 +92,8 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
   const mutations = useWalkRoutePlanMutations(eventId)
   const proposeRoutes = mutations.propose.mutateAsync
   const [editing, setEditing] = useState(false)
+  const [plannerMode, setPlannerMode] = useState<PlannerMode>('choice')
+  const library = useWalkRouteLibrary(eventId, editing && plannerMode === 'browse')
   const [filters, setFilters] = useState<WalkRouteFilterState>(DEFAULT_WALK_ROUTE_FILTERS)
   const [routeType, setRouteType] = useState<'loop' | 'one_way'>('loop')
   const [avoidRoads, setAvoidRoads] = useState(false)
@@ -180,7 +183,7 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
         points: [start, { ...start }],
         distance_meters: 0,
         duration_seconds: 0,
-        target_distance_meters: buildWalkRouteFilterPayload(filters).target_distance_meters,
+        target_distance_meters: 1_000,
         attribution: 'Vasco · tracé personnalisé recalculé avec IGN — Géoplateforme',
         official: false,
       })
@@ -230,7 +233,6 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
         avoid_roads: editorRoute.avoid_roads,
         avoid_water: editorRoute.avoid_water,
         prefer_scenic: editorRoute.prefer_scenic,
-        target_distance_meters: editorRoute.target_distance_meters,
         attribution: editorRoute.attribution,
         license: editorRoute.license,
         source_url: editorRoute.source_url,
@@ -269,6 +271,7 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
     try {
       await mutations.save.mutateAsync(proposal)
       setEditing(false)
+      setPlannerMode('choice')
       closeEditor()
       setProposals([])
     } catch {
@@ -312,8 +315,8 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
       <div className="flex items-start gap-3">
         <span className="event-card-icon grid size-10 shrink-0 place-items-center rounded-full"><MapPinned aria-hidden="true" className="size-5" /></span>
         <div className="min-w-0 flex-1">
-          <h3 id="walk-plan-title" className="font-bold">Itinéraire préparé</h3>
-          <p className="mt-1 text-sm leading-6 text-muted-foreground">Un circuit officiel proche ou un parcours IGN facultatif, visible ensuite pendant la balade.</p>
+          <h3 id="walk-plan-title" className="font-bold">{plan.data ? 'Itinéraire préparé' : 'Préparer un itinéraire'}</h3>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">Créez votre tracé ou choisissez un parcours enregistré, officiel ou calculé avec IGN. Il restera modifiable avant le départ.</p>
         </div>
       </div>
 
@@ -328,6 +331,7 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
             <Button variant="outline" onClick={() => {
               const requestedType = plan.data.route_type === 'one_way' ? 'one_way' : 'loop'
               setEditing(true)
+              setPlannerMode('choice')
               setFilters({
                 ...DEFAULT_WALK_ROUTE_FILTERS,
                 minDistanceMeters: Math.max(1_000, plan.data.target_distance_meters - 1_000),
@@ -455,7 +459,53 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
           }}><RotateCcw aria-hidden="true" />Tracé initial</Button>
           <Button size="sm" variant="ghost" onClick={() => setEditorCloseOpen(true)}>Fermer l’éditeur</Button>
         </div>
+      </div> : plannerMode === 'choice' ? <div className="mt-4 space-y-4">
+        <div>
+          <h4 className="font-semibold">Comment voulez-vous préparer la balade ?</h4>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">Créez un trajet librement ou repartez d’un parcours existant, que vous pourrez toujours modifier avant de l’utiliser.</p>
+        </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          <article className="space-y-3 rounded-[18px] border p-4">
+            <div>
+              <h5 className="font-semibold">Créer mon propre tracé</h5>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">Placez librement vos étapes. Les kilomètres min/max ne s’appliquent pas : la distance sera calculée depuis vos marqueurs.</p>
+            </div>
+            <Button onClick={() => void createCustomRoute()}><Pencil aria-hidden="true" />Créer mon tracé</Button>
+          </article>
+          <article className="space-y-3 rounded-[18px] border p-4">
+            <div>
+              <h5 className="font-semibold">Partir d’un parcours existant</h5>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">Retrouvez vos parcours enregistrés, les circuits DATAtourisme et les suggestions IGN.</p>
+            </div>
+            <Button variant="outline" onClick={() => { setEditing(true); setPlannerMode('browse') }}><Route aria-hidden="true" />Voir les parcours</Button>
+          </article>
+        </div>
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        {plan.data && <Button variant="ghost" onClick={() => { setEditing(false); setError(undefined) }}>Annuler</Button>}
       </div> : <div className="mt-4 space-y-4">
+        <div>
+          <h4 className="font-semibold">Mes parcours enregistrés</h4>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">Réutilisez un parcours d’une balade précédente tel quel, ou ouvrez-le dans l’éditeur pour l’adapter.</p>
+        </div>
+        {library.isPending && <p className="text-sm text-muted-foreground" aria-live="polite">Chargement de vos parcours…</p>}
+        {library.isError && <p role="alert" className="text-sm text-destructive">Vos parcours enregistrés n’ont pas pu être chargés. Vous pouvez quand même rechercher d’autres propositions.</p>}
+        {!library.isPending && !library.isError && !library.data?.length && <p className="text-sm text-muted-foreground">Aucun parcours précédent enregistré pour le moment.</p>}
+        {library.data?.map((route, index) => <article key={`${route.provider}-${route.name}-${index}`} className="space-y-3 rounded-[18px] border p-4">
+          <div>
+            <h5 className="font-semibold">{route.name}</h5>
+            <p className="text-sm text-muted-foreground">{routeTypeLabel(route.route_type)} · {distanceLabel(route.distance_meters)} · environ {durationLabel(route.duration_seconds)}</p>
+            {route.road_percentage != null && <p className="text-sm font-medium">{Math.round(route.road_percentage)} % de voies automobiles</p>}
+            {route.attribution && <p className="text-xs text-muted-foreground">Source : {route.attribution}</p>}
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Button variant="outline" onClick={() => openEditor(route)}><Pencil aria-hidden="true" />Modifier ce parcours</Button>
+            <Button onClick={() => void choose(route)} disabled={mutations.save.isPending}>Utiliser ce parcours</Button>
+          </div>
+        </article>)}
+        <div>
+          <h4 className="font-semibold">Découvrir d’autres parcours</h4>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">Les filtres ci-dessous s’appliquent uniquement aux nouvelles propositions IGN et DATAtourisme.</p>
+        </div>
         <div>
           <p className="text-sm font-semibold">Type de parcours</p>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -521,7 +571,7 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => { requestedRef.current = true; void generate() }} disabled={mutations.propose.isPending}>{mutations.propose.isPending ? 'Calcul en cours…' : 'Proposer des itinéraires'}</Button>
-          <Button variant="outline" onClick={() => void createCustomRoute()}><Pencil aria-hidden="true" />Créer mon propre tracé</Button>
+          <Button variant="outline" onClick={() => setPlannerMode('choice')}>Retour au choix</Button>
         </div>
         {proposals.map((proposal) => <article key={proposal.name} className="space-y-3 rounded-[18px] border p-4">
           <div><h4 className="font-semibold">{proposal.name}</h4><p className="text-sm text-muted-foreground">{distanceLabel(proposal.distance_meters)} · environ {durationLabel(proposal.duration_seconds)}</p>{preferenceLabel(proposal) && <p className="text-sm text-muted-foreground">{preferenceLabel(proposal)}</p>}{avoidRoads && <p className="text-sm font-medium">{proposal.road_percentage == null ? 'Part de voies automobiles non estimée' : `${Math.round(proposal.road_percentage)} % de voies automobiles`}</p>}{proposal.destination_label && <p className="text-sm text-muted-foreground">Arrivée : {proposal.destination_label}</p>}{proposal.attribution && <p className="text-xs text-muted-foreground">Source : {proposal.attribution}{proposal.license ? ` · ${proposal.license}` : ''}</p>}{proposal.route_type === 'out_and_back' && <p className="mt-2 text-sm font-medium text-muted-foreground">Solution de secours : aucune vraie boucle proche de cette distance n’a été trouvée. Ce parcours revient sur une partie du chemin.</p>}</div>

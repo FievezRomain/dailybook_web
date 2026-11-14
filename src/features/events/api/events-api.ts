@@ -1,6 +1,6 @@
 import { webApiClient } from '@/shared/api/web-api-client';
 import { validatePresignedUrl } from '@/shared/security/presigned-url';
-import { eventHighlightListSchema, eventListSchema, walkRoutePlanSchema, walkRouteProposalListSchema, walkRouteProposalSchema, walkSessionSchema } from '../schemas/event';
+import { eventHighlightListSchema, eventListSchema, walkRouteLibrarySchema, walkRoutePlanSchema, walkRouteProposalListSchema, walkRouteProposalSchema, walkSessionSchema } from '../schemas/event';
 import type {
   CreateEventInput, CustomizeWalkRouteInput, GenerateWalkRouteProposalsInput, PatchEventInput, RecurrenceScope,
   UpdateEventInput, WalkRouteProposal,
@@ -77,6 +77,10 @@ export async function deleteWalkSession(eventId: number) {
 
 export async function getWalkRoutePlan(eventId: number) {
   return walkRoutePlanSchema.parse((await webApiClient.get(`/events/${eventId}/walk-route-plan`)).data);
+}
+
+export async function getWalkRouteLibrary(eventId: number) {
+  return walkRouteLibrarySchema.parse((await webApiClient.get(`/events/${eventId}/walk-route-library`)).data);
 }
 
 export async function generateWalkRouteProposals(eventId: number, input: GenerateWalkRouteProposalsInput) {

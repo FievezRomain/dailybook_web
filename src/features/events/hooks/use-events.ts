@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   createEvent, customizeWalkRoute, deleteEvent, deleteWalkRoutePlan, deleteWalkSession, generateWalkRouteProposals,
-  getEventHighlights, getEvents, getWalkRoutePlan, getWalkSession, patchEvent, saveWalkRoutePlan, updateEvent,
+  getEventHighlights, getEvents, getWalkRouteLibrary, getWalkRoutePlan, getWalkSession, patchEvent, saveWalkRoutePlan, updateEvent,
 } from '../api/events-api';
 import type { EventListQuery } from '../api/events-api';
 import type {
@@ -16,6 +16,7 @@ export const eventListQueryKey = (filters: EventListQuery = {}) => [...eventsQue
 export const eventHighlightsQueryKey = (year: number) => ['events', 'highlights', year] as const;
 export const walkSessionQueryKey = (eventId: number) => ['events', eventId, 'walk-session'] as const;
 export const walkRoutePlanQueryKey = (eventId: number) => ['events', eventId, 'walk-route-plan'] as const;
+export const walkRouteLibraryQueryKey = (eventId: number) => ['events', eventId, 'walk-route-library'] as const;
 
 export function useEventsQuery(filters: EventListQuery = {}, enabled = true) {
   const queryClient = useQueryClient();
@@ -88,6 +89,16 @@ export function useWalkRoutePlan(eventId: number, enabled: boolean) {
   });
 }
 
+export function useWalkRouteLibrary(eventId: number, enabled: boolean) {
+  return useQuery({
+    queryKey: walkRouteLibraryQueryKey(eventId),
+    queryFn: () => getWalkRouteLibrary(eventId),
+    enabled,
+    staleTime: 30_000,
+    retry: false,
+  });
+}
+
 export function useWalkRoutePlanMutations(eventId: number) {
   const queryClient = useQueryClient();
   const propose = useMutation({
@@ -98,7 +109,10 @@ export function useWalkRoutePlanMutations(eventId: number) {
   });
   const save = useMutation({
     mutationFn: (plan: WalkRouteProposal) => saveWalkRoutePlan(eventId, plan),
-    onSuccess: (plan) => queryClient.setQueryData(walkRoutePlanQueryKey(eventId), plan),
+    onSuccess: (plan) => {
+      queryClient.setQueryData(walkRoutePlanQueryKey(eventId), plan);
+      void queryClient.invalidateQueries({ queryKey: walkRouteLibraryQueryKey(eventId) });
+    },
   });
   const remove = useMutation({
     mutationFn: () => deleteWalkRoutePlan(eventId),
