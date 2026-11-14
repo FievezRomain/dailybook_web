@@ -339,6 +339,8 @@ Maintenance UX de l’éditeur GPS (14/11/2026) : une création vide accumule d�
 
 Maintenance Bibliothèque de parcours GPS (14/11/2026) : mobile et web proposent d’abord « Créer mon tracé » ou « Partir d’un parcours existant ». La création libre est indépendante des filtres min/max. Les parcours préparés par le même utilisateur sur ses balades précédentes sont chargés sans appel cartographique, conservent leur provenance et peuvent être réutilisés ou ouverts dans le même éditeur que les propositions IGN/DATAtourisme.
 
+Maintenance Diagnostic des tracés GPS (14/11/2026) : la migration GPS canonique répare désormais de façon idempotente les bases locales créées avant l’ajout de `prefer_scenic`. Lorsqu’IGN quitte le couloir des marqueurs, FastAPI identifie le segment concerné et mobile comme web affichent avant la carte un avertissement persistant, conservé même si la sauvegarde échoue.
+
 - [ ] **Clôture de la phase 6** — tous les livrables et le critère de sortie sont vérifiés.
 
 - [ ] CI : lint, typecheck, tests, build, audit et E2E.

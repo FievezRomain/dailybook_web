@@ -187,6 +187,9 @@ export const walkRouteProposalSchema = z.object({
   license: z.string().max(150).nullable().optional(),
   source_url: z.string().url().max(2_000).nullable().optional(),
   official: z.boolean().optional(),
+  manual_geometry: z.boolean().optional(),
+  manual_geometry_segment_index: z.number().int().min(0).max(99).nullable().optional(),
+  manual_geometry_warning: z.string().max(300).nullable().optional(),
 });
 
 export const walkRouteProposalListSchema = z.array(walkRouteProposalSchema).min(1).max(6);

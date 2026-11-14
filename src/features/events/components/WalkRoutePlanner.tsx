@@ -17,6 +17,7 @@ import { WebApiError } from '@/shared/api/api-error'
 import { ConfirmDialog } from '@/shared/components/feedback/ConfirmDialog'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
+import { Banner } from '@/shared/components/ui/message'
 import { Skeleton } from '@/shared/components/ui/skeleton'
 import { WalkPlanMap } from './WalkPlanMap'
 
@@ -351,6 +352,12 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
             <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={() => setDeleteOpen(true)}><Trash2 aria-hidden="true" />Supprimer</Button>
           </div>}
       </div> : editorRoute ? <div className="mt-4 space-y-4">
+        {editorRoute.manual_geometry_warning && <Banner
+          tone="warning"
+          title="Passage conservé manuellement"
+          description={editorRoute.manual_geometry_warning}
+          className="border-warning/40 bg-warning/10"
+        />}
         <div>
           <h4 className="font-semibold">{creatingDraft ? 'Placez vos étapes' : 'Que voulez-vous modifier ?'}</h4>
           <p className="mt-1 text-sm text-muted-foreground">
