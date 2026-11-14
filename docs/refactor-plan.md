@@ -341,6 +341,8 @@ Maintenance Bibliothèque de parcours GPS (14/11/2026) : mobile et web proposent
 
 Maintenance Diagnostic des tracés GPS (14/11/2026) : la migration GPS canonique répare désormais de façon idempotente toutes les colonnes ajoutées après la première création de la table, notamment `prefer_scenic` et `destination_label`. Lorsqu’IGN quitte le couloir des marqueurs, FastAPI identifie le segment concerné et mobile comme web affichent avant la carte un avertissement persistant, conservé même si la sauvegarde échoue.
 
+Maintenance Déduplication des tracés GPS (14/11/2026) : les propositions IGN sont comparées par couverture géométrique rééchantillonnée plutôt que par égalité de leurs sommets. Les variantes visuellement identiques sont fusionnées et le pourcentage de voies automobiles est recalculé sur le tracé nettoyé réellement affiché avant le classement final.
+
 - [ ] **Clôture de la phase 6** — tous les livrables et le critère de sortie sont vérifiés.
 
 - [ ] CI : lint, typecheck, tests, build, audit et E2E.

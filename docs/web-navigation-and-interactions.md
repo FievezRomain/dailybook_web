@@ -137,6 +137,7 @@ Présente météo, Aujourd'hui, Prochains jours et Objectifs en cours. Chaque mo
 
 - Dans un brouillon personnalisé, aucun trait ne relie les marqueurs avant le calcul. Le type Boucle ou Aller simple reste visible et modifiable ; le retour au départ d’une boucle est automatique et le dernier marqueur d’un aller simple est explicitement nommé « Arrivée ».
 - Les marqueurs définissent un passage à respecter. Si le calcul IGN s’écarte du couloir dessiné ou impose un détour disproportionné, l’éditeur conserve la polyligne manuelle, n’affiche pas de pourcentage de voies automobiles non vérifié et place avant la carte un avertissement persistant qui nomme le segment concerné. Ce diagnostic reste visible lorsqu’une sauvegarde échoue.
+- La liste ne présente pas deux variantes qui suivent le même couloir après nettoyage, même si IGN a découpé leur géométrie différemment. Le pourcentage de voies automobiles correspond toujours au tracé final visible et non aux branches retirées avant affichage.
 
 ### Animaux
 
