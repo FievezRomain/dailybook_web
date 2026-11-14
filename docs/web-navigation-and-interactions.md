@@ -135,6 +135,8 @@ Présente météo, Aujourd'hui, Prochains jours et Objectifs en cours. Chaque mo
 - Une série demande la portée occurrence/suivantes/série avant mutation complète ou suppression.
 - Pour une Balade Premium, la préparation d’itinéraire permet de modifier une proposition ou de partir d’un tracé vide. En création, chaque clic ajoute localement un marqueur sans appel au service de calcul ; un marqueur sélectionné peut être supprimé, puis un CTA final envoie toutes les étapes en une seule requête. En modification, l’utilisateur choisit d’abord « Ajouter un passage » ou « Éviter une portion », puis le clic sur la carte lance directement le recalcul. Des boutons de points remarquables et de portions offrent la même action sans geste précis. Annuler la dernière modification, restaurer le tracé initial et abandonner après confirmation restent disponibles. La source, la distance, la durée et le pourcentage de voies automobiles sont actualisés après chaque recalcul.
 
+- Dans un brouillon personnalisé, aucun trait ne relie les marqueurs avant le calcul. Le type Boucle ou Aller simple reste visible et modifiable ; le retour au départ d’une boucle est automatique et le dernier marqueur d’un aller simple est explicitement nommé « Arrivée ».
+
 ### Animaux
 
 - Sélecteur d'animal persistant dans le workspace.

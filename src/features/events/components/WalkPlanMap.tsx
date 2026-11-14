@@ -39,6 +39,8 @@ export function WalkPlanMap({
   controlPoints = [],
   selectedControlPointIndex,
   onControlPointSelect,
+  controlPointEndLabel,
+  showRouteLine = true,
 }: {
   points: WalkRoutePoint[];
   highlights?: WalkRouteHighlight[];
@@ -48,6 +50,8 @@ export function WalkPlanMap({
   controlPoints?: WalkRoutePoint[];
   selectedControlPointIndex?: number;
   onControlPointSelect?: (index: number) => void;
+  controlPointEndLabel?: string;
+  showRouteLine?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
@@ -67,24 +71,26 @@ export function WalkPlanMap({
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right')
     map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: '© IGN — Géoplateforme' }))
     map.on('load', () => {
-      map.addSource(ROUTE_SOURCE_ID, {
-        type: 'geojson',
-        data: routeGeoJson(points),
-      })
-      map.addLayer({
-        id: ROUTE_LAYER_ID,
-        type: 'line',
-        source: ROUTE_SOURCE_ID,
-        layout: {
-          'line-cap': 'round',
-          'line-join': 'round',
-        },
-        paint: {
-          'line-color': resolvePrimaryColor(container),
-          'line-width': planned ? 3 : 4,
-          ...(planned ? { 'line-dasharray': [2, 1.5] } : {}),
-        },
-      })
+      if (showRouteLine) {
+        map.addSource(ROUTE_SOURCE_ID, {
+          type: 'geojson',
+          data: routeGeoJson(points),
+        })
+        map.addLayer({
+          id: ROUTE_LAYER_ID,
+          type: 'line',
+          source: ROUTE_SOURCE_ID,
+          layout: {
+            'line-cap': 'round',
+            'line-join': 'round',
+          },
+          paint: {
+            'line-color': resolvePrimaryColor(container),
+            'line-width': planned ? 3 : 4,
+            ...(planned ? { 'line-dasharray': [2, 1.5] } : {}),
+          },
+        })
+      }
       highlights.forEach((highlight) => {
         const markerElement = document.createElement('button')
         markerElement.type = 'button'
@@ -115,8 +121,9 @@ export function WalkPlanMap({
         controlElement.className = selectedControlPointIndex === index
           ? 'grid size-7 place-items-center rounded-full border-2 border-background bg-destructive text-xs font-bold text-destructive-foreground shadow-md'
           : 'grid size-7 place-items-center rounded-full border-2 border-background bg-primary text-xs font-bold text-primary-foreground shadow-md'
-        controlElement.textContent = String(index + 1)
-        controlElement.setAttribute('aria-label', `Étape ${index + 1}, sélectionner pour la supprimer`)
+        const isArrival = Boolean(controlPointEndLabel && index === controlPoints.length - 1)
+        controlElement.textContent = isArrival ? 'A' : String(index + 1)
+        controlElement.setAttribute('aria-label', `${isArrival ? controlPointEndLabel : `Étape ${index + 1}`}, sélectionner pour la supprimer`)
         controlElement.addEventListener('click', (event) => {
           event.stopPropagation()
           onControlPointSelect?.(index)
@@ -141,7 +148,7 @@ export function WalkPlanMap({
       mapRef.current = null
       map.remove()
     }
-  }, [controlPoints, editPoint, highlights, onControlPointSelect, onPointSelect, planned, points, selectedControlPointIndex])
+  }, [controlPointEndLabel, controlPoints, editPoint, highlights, onControlPointSelect, onPointSelect, planned, points, selectedControlPointIndex, showRouteLine])
 
   return <div
     ref={containerRef}

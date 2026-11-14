@@ -345,7 +345,9 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
           <h4 className="font-semibold">{creatingDraft ? 'Placez vos étapes' : 'Que voulez-vous modifier ?'}</h4>
           <p className="mt-1 text-sm text-muted-foreground">
             {creatingDraft
-              ? 'Cliquez sur la carte pour ajouter autant d’étapes que nécessaire. Aucun appel externe n’est effectué avant le calcul final.'
+              ? editorRoute.route_type === 'loop'
+                ? 'Ajoutez les étapes de la boucle. Le retour au point de départ sera ajouté automatiquement : inutile de cliquer de nouveau sur le départ.'
+                : 'Ajoutez les étapes dans l’ordre. Le dernier marqueur posé sera le point d’arrivée.'
               : editorMode === 'idle'
                 ? 'Choisissez une action, puis cliquez sur la carte. Le parcours sera recalculé automatiquement.'
                 : editorMode === 'via'
@@ -353,6 +355,22 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
                   : 'Cliquez sur la portion que vous souhaitez contourner.'}
           </p>
         </div>
+        {creatingDraft && <div>
+          <p className="text-sm font-semibold">Type de trajet</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {ROUTE_TYPES.map((option) => <Button
+              key={option.value}
+              size="sm"
+              variant={editorRoute.route_type === option.value ? 'default' : 'outline'}
+              aria-pressed={editorRoute.route_type === option.value}
+              onClick={() => {
+                setEditorRoute((route) => route ? { ...route, route_type: option.value } : route)
+                setRouteType(option.value)
+                setSelectedDraftPointIndex(undefined)
+              }}
+            >{option.label}</Button>)}
+          </div>
+        </div>}
         {!creatingDraft && <div className="grid gap-2 sm:grid-cols-2">
           <Button variant={editorMode === 'via' ? 'default' : 'outline'} aria-pressed={editorMode === 'via'} onClick={() => { setEditorMode((mode) => mode === 'via' ? 'idle' : 'via'); setEditorPoint(undefined); setEditorFeedback(undefined) }}>Ajouter un passage</Button>
           <Button variant={editorMode === 'avoid' ? 'default' : 'outline'} aria-pressed={editorMode === 'avoid'} onClick={() => { setEditorMode((mode) => mode === 'avoid' ? 'idle' : 'avoid'); setEditorPoint(undefined); setEditorFeedback(undefined) }}>Éviter une portion</Button>
@@ -373,6 +391,8 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
           controlPoints={creatingDraft ? draftWaypoints : []}
           selectedControlPointIndex={selectedDraftPointIndex}
           onControlPointSelect={creatingDraft ? setSelectedDraftPointIndex : undefined}
+          controlPointEndLabel={creatingDraft && editorRoute.route_type === 'one_way' && draftWaypoints.length ? 'Arrivée' : undefined}
+          showRouteLine={!creatingDraft}
         />
         {creatingDraft && <div className="space-y-3">
           <p className="text-sm font-medium text-muted-foreground" aria-live="polite">
@@ -385,12 +405,12 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
               variant={selectedDraftPointIndex === index ? 'default' : 'outline'}
               aria-pressed={selectedDraftPointIndex === index}
               onClick={() => setSelectedDraftPointIndex(index)}
-            >Étape {index + 1}</Button>)}
+            >{editorRoute.route_type === 'one_way' && index === draftWaypoints.length - 1 ? 'Arrivée' : `Étape ${index + 1}`}</Button>)}
           </div>}
           {selectedDraftPointIndex != null && <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={() => {
             setDraftWaypoints((waypoints) => removeDraftWaypoint(waypoints, selectedDraftPointIndex))
             setSelectedDraftPointIndex(undefined)
-          }}><Trash2 aria-hidden="true" />Supprimer l’étape {selectedDraftPointIndex + 1}</Button>}
+          }}><Trash2 aria-hidden="true" />{editorRoute.route_type === 'one_way' && selectedDraftPointIndex === draftWaypoints.length - 1 ? 'Supprimer l’arrivée' : `Supprimer l’étape ${selectedDraftPointIndex + 1}`}</Button>}
           <Button onClick={() => void calculateDraftRoute()} disabled={!draftWaypoints.length || mutations.customize.isPending}>
             {mutations.customize.isPending ? 'Calcul en cours…' : 'Calculer mon itinéraire'}
           </Button>
