@@ -31,8 +31,13 @@ const SORT_OPTIONS = [
   { value: 'less_roads' as const, label: 'Moins de routes' },
   { value: 'highlights' as const, label: 'Lieux remarquables' },
 ]
+const MAX_CUSTOM_ROUTE_CONTROL_POINTS = 100
 type RouteEditorMode = 'idle' | 'via' | 'avoid'
 type PlannerMode = 'choice' | 'browse'
+
+function maxDraftWaypoints(routeType: WalkRouteProposal['route_type']) {
+  return MAX_CUSTOM_ROUTE_CONTROL_POINTS - (routeType === 'loop' ? 2 : 1)
+}
 
 function representativeRoutePoints(points: WalkRoutePoint[]) {
   if (points.length < 4) return points.slice(1, -1)
@@ -367,6 +372,7 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
               size="sm"
               variant={editorRoute.route_type === option.value ? 'default' : 'outline'}
               aria-pressed={editorRoute.route_type === option.value}
+              disabled={option.value === 'loop' && draftWaypoints.length > maxDraftWaypoints('loop')}
               onClick={() => {
                 setEditorRoute((route) => route ? { ...route, route_type: option.value } : route)
                 setRouteType(option.value)
@@ -384,8 +390,14 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
           highlights={creatingDraft ? [] : editorRoute.highlights}
           onPointSelect={creatingDraft
             ? (point) => {
+              const maximum = maxDraftWaypoints(editorRoute.route_type)
+              if (draftWaypoints.length >= maximum) {
+                setError(`Vous pouvez placer jusqu’à ${maximum} étapes pour ce type de trajet.`)
+                return
+              }
               setDraftWaypoints((waypoints) => [...waypoints, point])
               setSelectedDraftPointIndex(draftWaypoints.length)
+              setError(undefined)
               setEditorFeedback(undefined)
             }
             : editorMode === 'idle' || mutations.customize.isPending
@@ -414,6 +426,7 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
           {selectedDraftPointIndex != null && <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={() => {
             setDraftWaypoints((waypoints) => removeDraftWaypoint(waypoints, selectedDraftPointIndex))
             setSelectedDraftPointIndex(undefined)
+            setError(undefined)
           }}><Trash2 aria-hidden="true" />{editorRoute.route_type === 'one_way' && selectedDraftPointIndex === draftWaypoints.length - 1 ? 'Supprimer l’arrivée' : `Supprimer l’étape ${selectedDraftPointIndex + 1}`}</Button>}
           <Button onClick={() => void calculateDraftRoute()} disabled={!draftWaypoints.length || mutations.customize.isPending}>
             {mutations.customize.isPending ? 'Calcul en cours…' : 'Calculer mon itinéraire'}

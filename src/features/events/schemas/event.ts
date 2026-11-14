@@ -231,7 +231,7 @@ export const generateWalkRouteProposalsSchema = z.object({
 
 export const customizeWalkRouteSchema = z.object({
   points: z.array(walkRoutePointSchema).max(10_000).default([]),
-  control_points: z.array(walkRoutePointSchema).max(20).optional(),
+  control_points: z.array(walkRoutePointSchema).max(100).optional(),
   via_point: walkRoutePointSchema.optional(),
   avoid_point: walkRoutePointSchema.optional(),
   route_type: z.enum(['loop', 'one_way', 'out_and_back']),
