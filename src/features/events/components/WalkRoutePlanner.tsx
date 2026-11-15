@@ -498,7 +498,7 @@ export function WalkRoutePlanner({ eventId, locked = false }: { eventId: number;
               <h5 className="font-semibold">Partir d’un parcours existant</h5>
               <p className="mt-1 text-sm leading-6 text-muted-foreground">Retrouvez vos parcours enregistrés, les circuits DATAtourisme et les suggestions IGN.</p>
             </div>
-            <Button variant="outline" onClick={() => { setEditing(true); setPlannerMode('browse') }}><Route aria-hidden="true" />Voir les parcours</Button>
+            <Button onClick={() => { setEditing(true); setPlannerMode('browse') }}><Route aria-hidden="true" />Voir les parcours</Button>
           </article>
         </div>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
