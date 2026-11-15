@@ -99,6 +99,15 @@ L’achat d’un abonnement est réalisé sur le site marchand WordPress, jamais
 - HTML, SVG actif et MIME non autorisés sont refusés.
 - Une suppression de fichier est liée à la mutation métier concernée et confirmée lorsqu’elle entraîne une perte.
 
+## Vascor
+
+- Le backend est l’unique autorité sur l’éligibilité, les montants, les plafonds, les boosts et le bonus Premium. Le web n’embarque aucune règle de calcul.
+- Le navigateur exécute la mutation métier normale. Après succès, il rafraîchit le résumé et l’historique Vascor ; aucune seconde requête ne demande si l’action mérite une récompense.
+- L’ouverture quotidienne utilise la mutation idempotente dédiée. Le backend applique le fuseau du compte et garantit un seul gain par jour local.
+- Le grade dépend du total historique gagné, et non du solde dépensable. Une future dépense ne pourra donc pas faire perdre un grade.
+- Les opportunités et les défis affichés proviennent intégralement du résumé backend. Un défi Premium reste visible et explique son verrou.
+- La boutique n’expose aucun article ni débit tant qu’un catalogue et une mutation atomique de dépense n’ont pas été validés côté backend.
+
 ## Évolution
 
 Toute nouvelle règle est d’abord définie dans la documentation produit commune et sécurisée dans le backend. Les clients web et mobile sont ensuite alignés, avec des interactions propres à leur plateforme.

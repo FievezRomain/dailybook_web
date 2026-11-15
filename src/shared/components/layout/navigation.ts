@@ -19,6 +19,7 @@ export const trackingNavigation: NavigationDestination[] = [
 ]
 
 export const moreNavigation: NavigationDestination[] = [
+  { href: '/rewards', label: 'Vascor' },
   { href: '/groups', label: 'Groupes' },
   { href: '/contacts', label: 'Contacts' },
   { href: '/notes', label: 'Notes' },
@@ -38,6 +39,7 @@ const pageTitles: Array<[string, string]> = [
   ['/notes', 'Notes'],
   ['/wishes', 'Souhaits'],
   ['/notifications', 'Notifications'],
+  ['/rewards', 'Vascor'],
   ['/profile', 'Profil'],
 ]
 

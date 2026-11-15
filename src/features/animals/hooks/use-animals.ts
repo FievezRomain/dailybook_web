@@ -7,6 +7,7 @@ import { getFileDownloadUrls } from '@/shared/api/file-downloads';
 import { createAnimal, deleteAnimal, getAnimals, updateAnimal } from '../api/animals-api';
 import { deleteAnimalFile, uploadAnimalFile } from '../api/animal-files';
 import type { Animal, CreateAnimalInput, UpdateAnimalInput } from '../types/animal';
+import { invalidateRewardQueries } from '@/features/rewards/hooks/use-rewards';
 
 export const animalsQueryKey = ['animals'] as const;
 
@@ -35,10 +36,14 @@ export function useAnimalsQuery() {
     queryFn: async () => withPictures(await getAnimals()),
     staleTime: 60_000,
   });
-  const create = useMutation({ mutationFn: createAnimal, onSuccess: () => queryClient.invalidateQueries({ queryKey: animalsQueryKey }) });
+  const invalidateAnimalsAndRewards = () => Promise.all([
+    queryClient.invalidateQueries({ queryKey: animalsQueryKey }),
+    invalidateRewardQueries(queryClient),
+  ]);
+  const create = useMutation({ mutationFn: createAnimal, onSuccess: invalidateAnimalsAndRewards });
   const update = useMutation({
     mutationFn: ({ id, input }: { id: number; input: UpdateAnimalInput }) => updateAnimal(id, input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: animalsQueryKey }),
+    onSuccess: invalidateAnimalsAndRewards,
   });
   const remove = useMutation({ mutationFn: deleteAnimal, onSuccess: () => queryClient.invalidateQueries({ queryKey: animalsQueryKey }) });
 

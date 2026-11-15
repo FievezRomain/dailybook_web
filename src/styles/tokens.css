@@ -12,6 +12,14 @@
     --baie: #956540;
     --bai-brun: #694233;
 
+    /* Métal Vascor : or passé, patine chaude et contraste de gravure. */
+    --vascor-gold-highlight: #f2deaa;
+    --vascor-gold-light: #d8bc78;
+    --vascor-gold: #b2914e;
+    --vascor-gold-dark: #8c7a4f;
+    --vascor-gold-shadow: #3d2519;
+    --vascor-rust: #a66a3f;
+
     /* Rôles sémantiques du thème clair. */
     --background: #ffffff;
     --foreground: oklch(0.2 0.015 45);

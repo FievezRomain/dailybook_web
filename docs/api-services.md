@@ -79,6 +79,9 @@ Les anciens modules `lib/apiClient.ts`, `lib/apiBack.ts` et `lib/axios.ts` ont �
 | `/api/notifications/[id]` | `/api/v1/notifications/{id}` | PATCH, DELETE |
 | `/api/me/notification-preferences` | `/api/v1/users/me/notification-preferences` | PATCH |
 | `/api/statistics/[type]` | `/api/v1/statistics/{type}` | POST |
+| `/api/rewards/summary` | `/api/v1/rewards/summary` | GET |
+| `/api/rewards/history` | `/api/v1/rewards/history` | GET |
+| `/api/rewards/check-ins/daily` | `/api/v1/rewards/check-ins/daily` | POST |
 | `/api/weather` | MET Norway Locationforecast 2.0, serveur uniquement | GET |
 | `/api/weather/locations` | recherche Nominatim côté serveur, sans autocomplétion | GET |
 | `/api/files/*` | `/api/v1/files/*` | GET, POST, DELETE |

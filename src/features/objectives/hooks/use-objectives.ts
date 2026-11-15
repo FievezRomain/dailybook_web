@@ -5,6 +5,7 @@ import {
   createObjective, deleteObjective, getObjectives, updateObjective, updateObjectiveSubtaskState,
 } from '../api/objectives-api';
 import type { CreateObjectiveInput, Objective, UpdateObjectiveInput } from '../types/objective';
+import { invalidateRewardQueries } from '@/features/rewards/hooks/use-rewards';
 
 export const objectivesQueryKey = ['objectives'] as const;
 
@@ -26,12 +27,15 @@ export function useObjectivesQuery() {
   const updateSubtask = useMutation({
     mutationFn: ({ objectiveId, subtaskId, state }: { objectiveId: number; subtaskId: number; state: boolean }) =>
       updateObjectiveSubtaskState(objectiveId, subtaskId, { state }),
-    onSuccess: (subtask, variables) => queryClient.setQueryData<Objective[]>(
-      objectivesQueryKey,
-      (current = []) => current.map((objective) => objective.id === variables.objectiveId
-        ? { ...objective, sousetapes: objective.sousetapes.map((item) => item.id === subtask.id ? { ...item, state: subtask.state } : item) }
-        : objective),
-    ),
+    onSuccess: (subtask, variables) => {
+      queryClient.setQueryData<Objective[]>(
+        objectivesQueryKey,
+        (current = []) => current.map((objective) => objective.id === variables.objectiveId
+          ? { ...objective, sousetapes: objective.sousetapes.map((item) => item.id === subtask.id ? { ...item, state: subtask.state } : item) }
+          : objective),
+      );
+      return invalidateRewardQueries(queryClient);
+    },
   });
   const remove = useMutation({
     mutationFn: deleteObjective,

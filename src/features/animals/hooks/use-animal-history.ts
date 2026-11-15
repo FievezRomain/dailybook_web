@@ -9,6 +9,7 @@ import {
 } from '../api/animals-api';
 import type { AnimalHistoryItem } from '../types/animal';
 import { animalsQueryKey } from './use-animals';
+import { invalidateRewardQueries } from '@/features/rewards/hooks/use-rewards';
 
 export const animalHistoryQueryKey = (animalId: number, item: AnimalHistoryItem) =>
   ['animals', animalId, 'history', item] as const;
@@ -28,6 +29,7 @@ export function useAnimalHistory(animalId: number | undefined, item: AnimalHisto
     await Promise.all([
       queryClient.invalidateQueries({ queryKey }),
       queryClient.invalidateQueries({ queryKey: animalsQueryKey }),
+      invalidateRewardQueries(queryClient),
     ]);
   };
   const query = useQuery({
