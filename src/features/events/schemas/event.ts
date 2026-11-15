@@ -131,3 +131,125 @@ export const eventHighlightSchema = z.object({
 export const eventHighlightListSchema = z.array(eventHighlightSchema);
 export const highlightYearSchema = z.coerce.number().int().min(2000).max(2100);
 export const eventIdSchema = z.coerce.number().int().positive();
+
+export const walkPointSchema = z.object({
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  recorded_at: z.string().datetime({ offset: true }),
+  accuracy_m: z.number().min(0).max(1000),
+  altitude_m: z.number().min(-500).max(10000).optional(),
+  speed_mps: z.number().min(0).max(100).optional(),
+});
+
+export const walkSessionSchema = z.object({
+  id: positiveId,
+  event_id: positiveId,
+  owner_id: positiveId,
+  status: z.enum(['recording', 'finalized']),
+  started_at: z.string().datetime({ offset: true }),
+  ended_at: z.string().datetime({ offset: true }).nullable(),
+  points: z.array(walkPointSchema),
+  last_sequence: z.number().int().min(-1),
+  distance_meters: z.number().nonnegative(),
+  duration_seconds: z.number().int().nonnegative(),
+  moving_duration_seconds: z.number().int().nonnegative(),
+  average_speed_mps: z.number().nonnegative(),
+});
+
+export const walkRoutePointSchema = z.object({
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+});
+
+export const walkRouteHighlightSchema = z.object({
+  name: z.string().min(1).max(150),
+  category: z.string().min(1).max(100),
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+});
+
+export const walkRouteProposalSchema = z.object({
+  provider: z.string().min(1).max(50),
+  resource: z.string().min(1).optional(),
+  name: z.string().min(1).max(100),
+  route_type: z.enum(['loop', 'one_way', 'out_and_back']),
+  avoid_roads: z.boolean(),
+  avoid_water: z.boolean(),
+  prefer_scenic: z.boolean(),
+  destination_label: z.string().max(250).nullable().optional(),
+  highlights: z.array(walkRouteHighlightSchema).max(20),
+  points: z.array(walkRoutePointSchema).min(2).max(10_000),
+  distance_meters: z.number().min(0).max(100_000),
+  duration_seconds: z.number().int().min(0).max(172_800),
+  target_distance_meters: z.number().int().min(1_000).max(30_000),
+  road_percentage: z.number().min(0).max(100).nullable().optional(),
+  attribution: z.string().max(500).nullable().optional(),
+  license: z.string().max(150).nullable().optional(),
+  source_url: z.string().url().max(2_000).nullable().optional(),
+  official: z.boolean().optional(),
+  manual_geometry: z.boolean().optional(),
+  manual_geometry_segment_index: z.number().int().min(0).max(99).nullable().optional(),
+  manual_geometry_warning: z.string().max(300).nullable().optional(),
+});
+
+export const walkRouteProposalListSchema = z.array(walkRouteProposalSchema).min(1).max(6);
+export const walkRouteLibrarySchema = z.array(walkRouteProposalSchema).max(12);
+
+export const walkRoutePlanSchema = walkRouteProposalSchema.extend({
+  id: positiveId,
+  event_id: positiveId,
+  owner_id: positiveId,
+  created_at: z.string().datetime({ offset: true }).optional(),
+  updated_at: z.string().datetime({ offset: true }).optional(),
+});
+
+export const generateWalkRouteProposalsSchema = z.object({
+  start_latitude: z.number().min(-90).max(90),
+  start_longitude: z.number().min(-180).max(180),
+  target_distance_meters: z.number().int().min(1_000).max(30_000).optional(),
+  filter_mode: z.enum(['distance', 'duration']),
+  min_distance_meters: z.number().int().min(1_000).max(30_000).optional(),
+  max_distance_meters: z.number().int().min(1_000).max(30_000).optional(),
+  min_duration_seconds: z.number().int().min(600).max(43_200).optional(),
+  max_duration_seconds: z.number().int().min(600).max(43_200).optional(),
+  sort_by: z.enum(['recommended', 'distance', 'duration', 'less_roads', 'highlights']),
+  sort_order: z.enum(['asc', 'desc']),
+  route_type: z.enum(['loop', 'one_way']),
+  avoid_roads: z.boolean(),
+  avoid_water: z.boolean(),
+  prefer_scenic: z.boolean(),
+}).strict().superRefine((value, context) => {
+  if (value.filter_mode === 'distance') {
+    if (value.min_distance_meters === undefined || value.max_distance_meters === undefined) {
+      context.addIssue({ code: 'custom', message: 'Une plage de distances complète est requise.' });
+    } else if (value.min_distance_meters > value.max_distance_meters) {
+      context.addIssue({ code: 'custom', message: 'La distance minimale doit précéder la distance maximale.' });
+    }
+  } else if (value.min_duration_seconds === undefined || value.max_duration_seconds === undefined) {
+    context.addIssue({ code: 'custom', message: 'Une plage de durées complète est requise.' });
+  } else if (value.min_duration_seconds > value.max_duration_seconds) {
+    context.addIssue({ code: 'custom', message: 'La durée minimale doit précéder la durée maximale.' });
+  }
+});
+
+export const customizeWalkRouteSchema = z.object({
+  points: z.array(walkRoutePointSchema).max(10_000).default([]),
+  control_points: z.array(walkRoutePointSchema).max(100).optional(),
+  via_point: walkRoutePointSchema.optional(),
+  avoid_point: walkRoutePointSchema.optional(),
+  route_type: z.enum(['loop', 'one_way', 'out_and_back']),
+  avoid_roads: z.boolean(),
+  avoid_water: z.boolean(),
+  prefer_scenic: z.boolean(),
+  target_distance_meters: z.number().int().min(1_000).max(30_000).optional(),
+  attribution: z.string().max(500).nullable().optional(),
+  license: z.string().max(150).nullable().optional(),
+  source_url: z.string().url().max(2_000).nullable().optional(),
+}).strict().superRefine((value, context) => {
+  if (value.points.length < 2 && (value.control_points?.length ?? 0) < 2) {
+    context.addIssue({ code: 'custom', message: 'Un tracé ou au moins deux points de contrôle sont requis.' });
+  }
+  if (value.via_point && value.avoid_point) {
+    context.addIssue({ code: 'custom', message: 'Un seul passage peut être ajouté ou évité à la fois.' });
+  }
+});

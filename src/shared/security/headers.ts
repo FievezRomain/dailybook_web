@@ -5,6 +5,8 @@ type CspOptions = {
   storageHostname?: string;
 };
 
+const GEOPLATFORM_ORIGIN = 'https://data.geopf.fr';
+
 export const SECURITY_HEADERS: SecurityHeader[] = [
   { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -26,9 +28,10 @@ export function buildContentSecurityPolicy(nonce: string, isDevelopment: boolean
     storageOrigin,
     'https://identitytoolkit.googleapis.com',
     'https://securetoken.googleapis.com',
+    GEOPLATFORM_ORIGIN,
   ]);
   const imageSources = compact([
-    "'self'", 'blob:', 'data:', storageOrigin,
+    "'self'", 'blob:', 'data:', storageOrigin, GEOPLATFORM_ORIGIN,
   ]);
 
   return [

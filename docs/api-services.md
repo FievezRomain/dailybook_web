@@ -56,6 +56,9 @@ Les anciens modules `lib/apiClient.ts`, `lib/apiBack.ts` et `lib/axios.ts` ont �
 | `/api/events/[id]` | `/api/v1/events/{id}` | PUT, PATCH, DELETE |
 | `/api/events/highlights` | `/api/v1/events/highlights` | GET |
 | `/api/events/[id]/documents/[filename]` | `/api/v1/events/{id}/documents/{filename}` | GET, POST, DELETE |
+| `/api/events/[id]/walk-session` | `/api/v1/events/{id}/walk-session` | GET, DELETE |
+| `/api/events/[id]/walk-route-proposals` | `/api/v1/events/{id}/walk-route-proposals` | POST |
+| `/api/events/[id]/walk-route-plan` | `/api/v1/events/{id}/walk-route-plan` | GET, PUT, DELETE |
 | `/api/objectifs` | `/api/v1/objectifs` | GET, POST |
 | `/api/objectifs/[id]` | `/api/v1/objectifs/{id}` | PUT, DELETE |
 | `/api/objectifs/[id]/subtasks/[subtaskId]` | route backend identique | PATCH |
@@ -85,6 +88,8 @@ Les anciens modules `lib/apiClient.ts`, `lib/apiBack.ts` et `lib/axios.ts` ont �
 | `/api/weather` | MET Norway Locationforecast 2.0, serveur uniquement | GET |
 | `/api/weather/locations` | recherche Nominatim côté serveur, sans autocomplétion | GET |
 | `/api/files/*` | `/api/v1/files/*` | GET, POST, DELETE |
+
+Le web ne peut ni démarrer, ni alimenter, ni finaliser le suivi GPS Premium des balades. Il récupère le tracé via le BFF, affiche les métriques, propose le partage navigateur et permet à l’auteur de supprimer le tracé après confirmation. Cette suppression remet atomiquement l’événement à l’état `pending` (« À faire ») ; un nouveau suivi doit ensuite être lancé depuis l’application mobile. Le visuel partagé masque par défaut les 150 premiers et derniers mètres sans altérer le tracé privé.
 
 `objectifs` est le nom contractuel actuel. Le web ne doit plus alterner `objectives`, `objectif` et `objectifs` dans ses routes publiques internes.
 
@@ -150,3 +155,16 @@ Les schémas doivent couvrir en particulier : identifiants numériques, dates IS
 - Ne pas mettre en cache partagé une réponse personnalisée.
 - Les URLs présignées expirent et ne doivent pas être persistées durablement.
 - Les entitlements sont rafraîchis après un refus Premium du backend.
+
+La création personnalisée envoie tous ses `control_points` dans un seul appel BFF. IGN accepte au maximum quinze points intermédiaires par calcul : si ce seuil est dépassé, FastAPI découpe la liste, appelle IGN pour chaque segment, puis fusionne les géométries, distances, durées et taux de voies automobiles. Comme IGN peut accrocher une même coordonnée brute à deux positions différentes du réseau, chaque segment démarre au dernier point de géométrie effectivement renvoyé par le précédent ; la fermeture vise elle aussi le départ effectivement renvoyé. Aucun raccord artificiel n’est dessiné et une boucle ne perd jamais son retour au départ.
+
+La création libre omet `target_distance_meters` : FastAPI dérive la cible puis la valeur enregistrée de la géométrie réellement calculée, sans appliquer les filtres min/max de découverte. `GET /api/events/[id]/walk-route-library` récupère jusqu’à douze itinéraires préparés précédemment par le même propriétaire, en excluant la balade courante. Ces entrées `vasco-user` gardent géométrie, métriques et provenance, et peuvent être sauvegardées directement ou envoyées au même éditeur IGN que toute autre proposition.
+
+Le contrat accepte au maximum cent `control_points`. Les clients bornent donc la saisie à 98 étapes pour une boucle, qui ajoute le départ et le retour, ou 99 pour un aller simple, avant le découpage interne en requêtes IGN compatibles.
+
+Pour une création, les `control_points` définissent aussi un couloir de fidélité. Après le calcul IGN, FastAPI rejette la géométrie calculée si elle quitte ce couloir ou si son détour dépasse fortement la longueur dessinée. Dans ce cas, la réponse conserve la polyligne manuelle, calcule sa distance et une durée piétonne estimée, laisse `road_percentage` inconnu et attribue explicitement le résultat à un « tracé manuel respectant vos marqueurs » analysé avec IGN. Elle expose aussi `manual_geometry`, `manual_geometry_segment_index` et `manual_geometry_warning` afin que les clients nomment précisément le segment non respecté et gardent l’avertissement visible jusqu’à la sortie de l’éditeur.
+
+Le web peut demander au backend jusqu’à trois parcours piétons autour de la position autorisée par le navigateur, choisir Boucle ou Aller simple, filtrer par plage de distance ou de durée, trier par recommandation, distance, durée, moindre exposition aux routes ou lieux remarquables, puis appliquer les préférences `avoid_roads`, `avoid_water` et `prefer_scenic`. `target_distance_meters` reste envoyé comme distance médiane pour compatibilité. Après le premier calcul, tout changement relance automatiquement la recherche avec un debounce de 500 ms. Une vraie boucle est fermée, reste dans la plage demandée et limite à 25 % les portions reprises en sens inverse ; les petits embranchements revenant au même point sont retirés avant recalcul de la distance et de la durée. Si aucune boucle n’existe, le backend génère des `out_and_back` explicitement présentés comme solutions de secours. Quand les routes sont évitées, une variante explicite par un canal ou un chemin proche est recherchée automatiquement dans la BD TOPO ; cette variante peut tolérer jusqu’à 35 % de portions communes pour ne pas écarter un passage pertinent. Les chemins de halage, canaux, voies vertes et véloroutes sont favorisés nationalement quand les routes sont évitées. Les `highlights` conservent ponts, canaux, patrimoine, nature et quelques lieux-dits, mais excluent les noms de voies. Avec `DATATOURISME_API_KEY`, FastAPI recherche aussi `/tour`, charge les GPX disponibles, normalise et déduplique les circuits officiels proches, puis conserve leur attribution et la Licence Ouverte 2.0 ; sans clé ou en cas d’échec, IGN reste fonctionnel. Le client peut ensuite appeler `POST /api/events/[id]/walk-route-customization` avec plusieurs `control_points` pour une création en un seul calcul, ou avec le tracé courant et soit un `via_point`, soit un `avoid_point` pour une modification directe. Les marqueurs de brouillon sont donc ajoutés et supprimés localement, sans appel FastAPI ou IGN. FastAPI recalcule la géométrie IGN, la distance, la durée, les lieux remarquables, le pourcentage de voies automobiles et l’attribution avant toute sauvegarde. La carte reste complétée par des boutons de portions pour le clavier et le tactile. Dès qu’une session GPS existe, FastAPI refuse toute génération, personnalisation, sauvegarde ou suppression du parcours préparé. Le navigateur ne contacte jamais directement DATAtourisme ou IGN.
+
+La déduplication des propositions ne dépend pas des sommets exacts fournis par IGN : les géométries nettoyées sont rééchantillonnées, puis comparées selon leur couverture réciproque dans un couloir de 60 m et leur longueur. Lorsque `avoid_roads` est actif, FastAPI recalcule ensuite `road_percentage` sur chaque géométrie finale retenue et la reclasse si nécessaire. Les branches ou demi-tours supprimés ne participent donc plus aux détails affichés.
+

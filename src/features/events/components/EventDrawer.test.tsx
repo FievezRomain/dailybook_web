@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Animal } from '@/features/animals/types/animal'
 import type { MappedEvent } from '@/features/events/types/event'
@@ -11,6 +11,26 @@ vi.mock('@/features/animals/components/AnimalAvatar', () => ({
   AnimalAvatar: ({ animal }: { animal: Animal }) => <span>{animal.nom}</span>,
 }))
 vi.mock('@/shared/components/feedback/MediaViewer', () => ({ MediaViewer: () => null }))
+vi.mock('./WalkPlanMap', () => ({ WalkPlanMap: () => <div aria-label="Carte IGN" /> }))
+const eventHooks = vi.hoisted(() => ({
+  walkSession: { isPending: false, data: undefined as unknown },
+  walkRoutePlan: { isPending: false, isError: false, data: undefined as unknown },
+  deleteWalk: vi.fn(async () => undefined),
+  proposeWalkRoute: vi.fn(async () => []),
+  saveWalkRoute: vi.fn(async () => undefined),
+  deleteWalkRoute: vi.fn(async () => undefined),
+}))
+
+vi.mock('@/features/events/hooks/use-events', () => ({
+  useWalkSession: () => eventHooks.walkSession,
+  useDeleteWalkSession: () => ({ isPending: false, mutateAsync: eventHooks.deleteWalk }),
+  useWalkRoutePlan: () => eventHooks.walkRoutePlan,
+  useWalkRoutePlanMutations: () => ({
+    propose: { isPending: false, mutateAsync: eventHooks.proposeWalkRoute },
+    save: { isPending: false, mutateAsync: eventHooks.saveWalkRoute },
+    remove: { isPending: false, mutateAsync: eventHooks.deleteWalkRoute },
+  }),
+}))
 
 const animal = { id: 2, nom: 'Aria', espece: 'Chat', provenance: 'owner' } as Animal
 const event = {
@@ -40,6 +60,11 @@ const event = {
 } as MappedEvent
 
 describe('EventDrawer', () => {
+  beforeEach(() => {
+    eventHooks.walkSession = { isPending: false, data: undefined }
+    eventHooks.deleteWalk.mockClear()
+  })
+
   it('hiérarchise les informations générales, métier et relationnelles', () => {
     render(<EventDrawer open onClose={vi.fn()} event={event} animals={[animal]} onEdit={vi.fn()} onDelete={vi.fn()} onUpdateAnimalImage={vi.fn()} />)
 
@@ -79,6 +104,47 @@ describe('EventDrawer', () => {
     expect(onClose).toHaveBeenCalledOnce()
   })
 
+  it('propose de supprimer un tracé GPS après confirmation', async () => {
+    const user = userEvent.setup()
+    eventHooks.walkSession = {
+      isPending: false,
+      data: {
+        id: 12,
+        event_id: 8,
+        owner_id: 3,
+        status: 'finalized',
+        started_at: '2026-09-10T14:15:00Z',
+        ended_at: '2026-09-10T15:15:00Z',
+        points: [
+          { latitude: 48.8566, longitude: 2.3522, recorded_at: '2026-09-10T14:15:00Z', accuracy_m: 5 },
+          { latitude: 48.8576, longitude: 2.3532, recorded_at: '2026-09-10T15:15:00Z', accuracy_m: 5 },
+        ],
+        last_sequence: 0,
+        distance_meters: 1400,
+        duration_seconds: 3600,
+        moving_duration_seconds: 3300,
+        average_speed_mps: 0.42,
+      },
+    }
+
+    render(<EventDrawer
+      open
+      onClose={vi.fn()}
+      event={{ ...event, eventtype: 'balade', titleType: 'Balade' }}
+      animals={[animal]}
+      onEdit={vi.fn()}
+      onDelete={vi.fn()}
+      onUpdateAnimalImage={vi.fn()}
+    />)
+
+    expect(screen.queryByRole('button', { name: /Proposer des itinéraires/i })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Supprimer le tracé' }))
+    expect(screen.getByRole('heading', { name: 'Supprimer le tracé GPS ?' })).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Supprimer définitivement' }))
+
+    expect(eventHooks.deleteWalk).toHaveBeenCalledOnce()
+  })
+
   it('calcule la durée d’une balade à partir des heures de début et de fin', () => {
     render(<EventDrawer
       open
@@ -92,5 +158,7 @@ describe('EventDrawer', () => {
 
     expect(screen.getByText('Durée de la balade')).toBeVisible()
     expect(screen.getByText('1 h 45 min')).toBeVisible()
+    expect(screen.getByText('Aucun tracé GPS enregistré')).toBeVisible()
+    expect(screen.queryByRole('button', { name: /démarrer.*GPS/i })).not.toBeInTheDocument()
   })
 })
