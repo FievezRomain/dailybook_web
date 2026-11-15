@@ -36,12 +36,7 @@ export function validateWalkRouteFilters(filters: WalkRouteFilterState) {
 }
 
 export function buildWalkRouteFilterPayload(filters: WalkRouteFilterState) {
-  const targetDistance = filters.mode === 'distance'
-    ? Math.round((filters.minDistanceMeters + filters.maxDistanceMeters) / 2)
-    : Math.min(30_000, Math.max(1_000,
-      Math.round(((filters.minDurationSeconds + filters.maxDurationSeconds) / 2) * 1.2)))
   return {
-    target_distance_meters: targetDistance,
     filter_mode: filters.mode,
     min_distance_meters: filters.mode === 'distance' ? filters.minDistanceMeters : undefined,
     max_distance_meters: filters.mode === 'distance' ? filters.maxDistanceMeters : undefined,
@@ -50,7 +45,6 @@ export function buildWalkRouteFilterPayload(filters: WalkRouteFilterState) {
     sort_by: filters.sortBy,
     sort_order: filters.sortOrder,
   } satisfies Pick<GenerateWalkRouteProposalsInput,
-    | 'target_distance_meters'
     | 'filter_mode'
     | 'min_distance_meters'
     | 'max_distance_meters'

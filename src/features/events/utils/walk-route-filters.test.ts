@@ -7,9 +7,8 @@ import {
 } from './walk-route-filters'
 
 describe('walk route filters', () => {
-  it('keeps target_distance_meters for distance range compatibility', () => {
+  it('sends only the selected distance range', () => {
     expect(buildWalkRouteFilterPayload(DEFAULT_WALK_ROUTE_FILTERS)).toMatchObject({
-      target_distance_meters: 4_000,
       filter_mode: 'distance',
       min_distance_meters: 3_000,
       max_distance_meters: 5_000,
@@ -25,7 +24,6 @@ describe('walk route filters', () => {
     }
     expect(validateWalkRouteFilters(filters)).toContain('durée minimale')
     expect(buildWalkRouteFilterPayload({ ...filters, maxDurationSeconds: 5_400 })).toMatchObject({
-      target_distance_meters: 5_400,
       min_duration_seconds: 3_600,
       max_duration_seconds: 5_400,
     })

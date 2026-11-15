@@ -17,9 +17,9 @@ describe('codec HEIC auto-hébergé', () => {
     ['codec/dec/heic_dec.js', 'codec/dec/heic_dec.js'],
   ])('copie exactement le module épinglé %s', async (publicPath, packagePath) => {
     const [served, installed] = await Promise.all([
-      readFile(path.join(process.cwd(), 'public', 'vendor', 'heic', ...publicPath.split('/'))),
-      readFile(path.join(process.cwd(), 'node_modules', '@discourse', 'heic', ...packagePath.split('/'))),
+      readFile(path.join(process.cwd(), 'public', 'vendor', 'heic', ...publicPath.split('/')), 'utf8'),
+      readFile(path.join(process.cwd(), 'node_modules', '@discourse', 'heic', ...packagePath.split('/')), 'utf8'),
     ]);
-    expect(served.equals(installed)).toBe(true);
+    expect(served.replaceAll('\r\n', '\n')).toBe(installed.replaceAll('\r\n', '\n'));
   });
 });

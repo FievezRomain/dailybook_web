@@ -206,7 +206,6 @@ export const walkRoutePlanSchema = walkRouteProposalSchema.extend({
 export const generateWalkRouteProposalsSchema = z.object({
   start_latitude: z.number().min(-90).max(90),
   start_longitude: z.number().min(-180).max(180),
-  target_distance_meters: z.number().int().min(1_000).max(30_000).optional(),
   filter_mode: z.enum(['distance', 'duration']),
   min_distance_meters: z.number().int().min(1_000).max(30_000).optional(),
   max_distance_meters: z.number().int().min(1_000).max(30_000).optional(),

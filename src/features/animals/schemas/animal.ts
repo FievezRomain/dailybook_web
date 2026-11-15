@@ -86,10 +86,7 @@ export const animalHistoryMutationSchema = z.object({
 }).strict().superRefine((input, context) => {
   if (input.item === 'food' && typeof input.value === 'string' && input.value.length > ANIMAL_FOOD_MAX_LENGTH) {
     context.addIssue({
-      code: z.ZodIssueCode.too_big,
-      maximum: ANIMAL_FOOD_MAX_LENGTH,
-      origin: 'string',
-      inclusive: true,
+      code: z.ZodIssueCode.custom,
       path: ['value'],
       message: `L’alimentation ne peut pas dépasser ${ANIMAL_FOOD_MAX_LENGTH} caractères.`,
     });

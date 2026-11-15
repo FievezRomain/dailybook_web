@@ -120,7 +120,6 @@ describe("getEventDocumentUrl", () => {
     await expect(generateWalkRouteProposals(8, {
       start_latitude: 48.8566,
       start_longitude: 2.3522,
-      target_distance_meters: 4_000,
       filter_mode: 'distance',
       min_distance_meters: 3_000,
       max_distance_meters: 5_000,

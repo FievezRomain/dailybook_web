@@ -15,6 +15,7 @@ vi.mock('./WalkPlanMap', () => ({ WalkPlanMap: () => <div aria-label="Carte IGN"
 const eventHooks = vi.hoisted(() => ({
   walkSession: { isPending: false, data: undefined as unknown },
   walkRoutePlan: { isPending: false, isError: false, data: undefined as unknown },
+  walkRouteLibrary: { isPending: false, isError: false, data: [] },
   deleteWalk: vi.fn(async () => undefined),
   proposeWalkRoute: vi.fn(async () => []),
   saveWalkRoute: vi.fn(async () => undefined),
@@ -25,6 +26,7 @@ vi.mock('@/features/events/hooks/use-events', () => ({
   useWalkSession: () => eventHooks.walkSession,
   useDeleteWalkSession: () => ({ isPending: false, mutateAsync: eventHooks.deleteWalk }),
   useWalkRoutePlan: () => eventHooks.walkRoutePlan,
+  useWalkRouteLibrary: () => eventHooks.walkRouteLibrary,
   useWalkRoutePlanMutations: () => ({
     propose: { isPending: false, mutateAsync: eventHooks.proposeWalkRoute },
     save: { isPending: false, mutateAsync: eventHooks.saveWalkRoute },
