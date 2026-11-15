@@ -6,13 +6,14 @@ import { usePathname } from 'next/navigation'
 import * as React from 'react'
 
 import { NotificationBell } from '@/features/notifications/components/NotificationBell'
+import { VascorBalanceAction } from '@/features/rewards/components/VascorBalanceAction'
 import { IconButton } from '@/shared/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/tooltip'
 import UserButton from '@/features/user/components/UserButton'
 import { GlobalCreate } from './GlobalCreate'
 import { getPageTitle, globalCreateHiddenPaths } from './navigation'
 
-const dataPaths = ['/dashboard', '/calendar', '/animals', '/performances', '/groups', '/contacts', '/notes', '/wishes', '/notifications']
+const dataPaths = ['/dashboard', '/calendar', '/animals', '/performances', '/groups', '/contacts', '/notes', '/wishes', '/notifications', '/rewards']
 
 function formatFreshness(updatedAt: number) {
   const elapsedMinutes = Math.floor((Date.now() - updatedAt) / 60_000)
@@ -57,6 +58,7 @@ export default function ResponsiveAppBar() {
     <header className="sticky top-0 z-sticky flex h-14 items-center gap-2 border-b bg-background/90 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/75 md:static md:h-12 md:px-5">
       <h1 data-page-title tabIndex={-1} className="min-w-0 flex-1 truncate rounded-sm text-lg font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40">{getPageTitle(pathname)}</h1>
       <DataRefresh pathname={pathname} />
+      <VascorBalanceAction />
       <div className="flex shrink-0 items-center gap-1 md:hidden">
         <GlobalCreate currentPath={pathname} hideOnPaths={globalCreateHiddenPaths} placement="topbar" />
         <NotificationBell />

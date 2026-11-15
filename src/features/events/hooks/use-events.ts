@@ -8,6 +8,7 @@ import type { EventListQuery } from '../api/events-api';
 import type {
   CreateEventInput, PatchEventInput, RecurrenceScope, UpdateEventInput,
 } from '../types/event';
+import { invalidateRewardQueries } from '@/features/rewards/hooks/use-rewards';
 
 export const eventsQueryKey = ['events'] as const;
 export const eventListQueryKey = (filters: EventListQuery = {}) => [...eventsQueryKey, 'list', filters] as const;
@@ -18,12 +19,13 @@ export function useEventsQuery(filters: EventListQuery = {}, enabled = true) {
   const queryKey = eventListQueryKey(filters);
   const query = useQuery({ queryKey, queryFn: () => getEvents(filters), staleTime: 30_000, enabled });
   const refreshEventLists = () => queryClient.invalidateQueries({ queryKey: eventsQueryKey });
-  const create = useMutation({ mutationFn: createEvent, onSuccess: refreshEventLists });
+  const refreshEventsAndRewards = () => Promise.all([refreshEventLists(), invalidateRewardQueries(queryClient)]);
+  const create = useMutation({ mutationFn: createEvent, onSuccess: refreshEventsAndRewards });
   const update = useMutation({
     mutationFn: ({ id, input }: { id: number; input: UpdateEventInput }) => updateEvent(id, input), onSuccess: refreshEventLists,
   });
   const patch = useMutation({
-    mutationFn: ({ id, input }: { id: number; input: PatchEventInput }) => patchEvent(id, input), onSuccess: refreshEventLists,
+    mutationFn: ({ id, input }: { id: number; input: PatchEventInput }) => patchEvent(id, input), onSuccess: refreshEventsAndRewards,
   });
   const remove = useMutation({
     mutationFn: ({ id, scope }: { id: number; scope?: RecurrenceScope }) => deleteEvent(id, scope), onSuccess: refreshEventLists,

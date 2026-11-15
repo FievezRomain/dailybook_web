@@ -7,6 +7,7 @@ import { getFileDownloadUrls } from '@/shared/api/file-downloads';
 import { createBodyPicture, deleteBodyPicture, getBodyPictures } from '../api/animals-api';
 import { deleteAnimalFile, uploadAnimalFile } from '../api/animal-files';
 import type { AnimalBodyPicture } from '../types/animal';
+import { invalidateRewardQueries } from '@/features/rewards/hooks/use-rewards';
 
 export const bodyPicturesQueryKey = (animalId: number) => ['animals', animalId, 'body-pictures'] as const;
 
@@ -46,7 +47,10 @@ export function useBodyPictures(animalId: number | undefined, enabled: boolean) 
         throw error;
       }
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: bodyPicturesQueryKey(id) }),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: bodyPicturesQueryKey(id) }),
+      invalidateRewardQueries(queryClient),
+    ]),
   });
   const remove = useMutation({
     mutationFn: async (picture: AnimalBodyPicture) => {

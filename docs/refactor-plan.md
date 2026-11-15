@@ -363,6 +363,14 @@ Maintenance des contrats de saisie (14/10/2026) : les champs bornés des animaux
 - [ ] Ancien service, Context ou handler supprimé s’il n’a plus d’usage.
 - [ ] Documentation mise à jour.
 
+## Lot Vascor web — 27 octobre 2026
+
+- [x] Exposer le résumé, l’historique et le check-in quotidien via le BFF Next.js avec validation Zod et CSRF.
+- [x] Ajouter le solde et la progression de grade dans la top bar, avec animation des gains et réduction de mouvement.
+- [x] Créer la page `/rewards` responsive : défis, opportunités, grades, activité et boutique sans catalogue fictif.
+- [x] Rafraîchir le ledger après les mutations métier potentiellement récompensées, sans dupliquer les règles backend.
+- [x] Couvrir les calculs de progression, clients API, Route Handlers, page et top bar par des tests ciblés.
+
 ## Risques et parades
 
 - Rupture de session : livrer l’authentification avant les domaines.

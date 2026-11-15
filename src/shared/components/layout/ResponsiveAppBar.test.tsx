@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({ pathname: '/dashboard' }))
 vi.mock('next/navigation', () => ({ usePathname: () => mocks.pathname }))
 vi.mock('@/features/notifications/components/NotificationBell', () => ({ NotificationBell: () => <span>Notifications</span> }))
 vi.mock('@/features/user/components/UserButton', () => ({ default: () => <span>Compte</span> }))
+vi.mock('@/features/rewards/components/VascorBalanceAction', () => ({ VascorBalanceAction: () => <a href="/rewards">42 Vascor</a> }))
 vi.mock('./GlobalCreate', () => ({ GlobalCreate: () => <button type="button">Créer</button> }))
 
 function renderAppBar(client = new QueryClient()) {
@@ -29,6 +30,7 @@ describe('ResponsiveAppBar', () => {
     renderAppBar(client)
 
     expect(screen.getByRole('heading', { name: 'Accueil' })).toHaveClass('text-lg')
+    expect(screen.getByRole('link', { name: '42 Vascor' })).toHaveAttribute('href', '/rewards')
     const refreshButton = screen.getByRole('button', { name: /Actualiser les données — À l'instant/ })
     fireEvent.pointerEnter(refreshButton)
     expect(screen.getByRole('tooltip')).toHaveTextContent('Actualiser')

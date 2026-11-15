@@ -1,0 +1,107 @@
+.vascor-mark {
+  --vascor-progress: 0%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 999px;
+  background: conic-gradient(var(--vascor-gold) var(--vascor-progress), var(--border) 0);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--vascor-gold-shadow) 18%, transparent);
+}
+
+.vascor-mark[data-size='compact'] {
+  width: 2rem;
+  height: 2rem;
+  padding: 0.16rem;
+}
+
+.vascor-mark[data-size='large'] {
+  width: 5rem;
+  height: 5rem;
+  padding: 0.28rem;
+}
+
+.vascor-mark[data-size='hero'] {
+  width: clamp(6.5rem, 16vw, 8rem);
+  height: clamp(6.5rem, 16vw, 8rem);
+  padding: 0.4rem;
+}
+
+.vascor-mark__well {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border-radius: inherit;
+  background: var(--background);
+  padding: 0.16rem;
+}
+
+.vascor-coin {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--vascor-gold-shadow);
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 24% 55%, color-mix(in srgb, var(--vascor-rust) 36%, transparent) 0 10%, transparent 20%),
+    radial-gradient(circle at 68% 24%, color-mix(in srgb, var(--aubere) 28%, transparent) 0 9%, transparent 18%),
+    radial-gradient(circle at 70% 72%, color-mix(in srgb, var(--vascor-rust) 28%, transparent) 0 8%, transparent 17%),
+    radial-gradient(circle at 34% 28%, var(--vascor-gold-highlight), var(--vascor-gold-light) 34%, var(--vascor-gold) 68%, var(--vascor-gold-shadow));
+  box-shadow:
+    inset 0 0 0 0.12em var(--vascor-gold-dark),
+    inset 0 0 0 0.2em color-mix(in srgb, var(--vascor-gold-light) 70%, transparent),
+    inset -0.18em -0.2em 0.24em color-mix(in srgb, var(--vascor-gold-shadow) 52%, transparent),
+    inset 0.16em 0.14em 0.18em color-mix(in srgb, var(--vascor-gold-highlight) 76%, transparent);
+  transition:
+    transform var(--motion-slow) var(--ease-emphasis),
+    filter var(--motion-slow) var(--ease-standard);
+}
+
+.vascor-coin::before,
+.vascor-coin::after {
+  position: absolute;
+  inset: 19% 21%;
+  content: '';
+  background: currentColor;
+  -webkit-mask: url('/logo.png') center / contain no-repeat;
+  mask: url('/logo.png') center / contain no-repeat;
+}
+
+.vascor-coin::before {
+  color: color-mix(in srgb, var(--vascor-gold-shadow) 78%, transparent);
+  transform: translate(-0.04em, -0.04em);
+}
+
+.vascor-coin::after {
+  color: color-mix(in srgb, var(--vascor-gold-highlight) 56%, transparent);
+  transform: translate(0.045em, 0.045em);
+}
+
+.vascor-gain-active .vascor-coin {
+  animation: vascor-gain-pulse 1.05s var(--ease-emphasis);
+}
+
+.vascor-gain-pop {
+  animation: vascor-gain-pop 1.05s var(--ease-emphasis) both;
+}
+
+@keyframes vascor-gain-pulse {
+  0%, 100% { filter: none; transform: scale(1); }
+  20%, 72% { filter: saturate(1.25) brightness(1.14); transform: scale(1.22); }
+}
+
+@keyframes vascor-gain-pop {
+  0% { opacity: 0; transform: translateY(0.3rem) scale(0.9); }
+  20%, 72% { opacity: 1; transform: translateY(-0.3rem) scale(1); }
+  100% { opacity: 0; transform: translateY(-0.65rem) scale(0.96); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vascor-coin,
+  .vascor-gain-active .vascor-coin,
+  .vascor-gain-pop {
+    animation-duration: 80ms;
+    transition-duration: 80ms;
+  }
+}

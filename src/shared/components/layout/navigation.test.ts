@@ -7,7 +7,7 @@ describe('navigation du shell Vasco', () => {
     expect(primaryNavigation.map(({ label }) => label)).toEqual(['Accueil', 'Suivi', 'Agenda', 'Animaux'])
     expect(primaryNavigation.map(({ icon }) => icon)).toEqual(['home', 'tracking', 'agenda', 'animals'])
     expect(trackingNavigation.map(({ label }) => label)).toEqual(['Objectifs', 'Statistiques'])
-    expect(moreNavigation.map(({ href }) => href)).toEqual(['/groups', '/contacts', '/notes', '/wishes'])
+    expect(moreNavigation.map(({ href }) => href)).toEqual(['/rewards', '/groups', '/contacts', '/notes', '/wishes'])
   })
 
   it('calcule le contexte de suivi et le titre sans le répéter dans les pages', () => {
