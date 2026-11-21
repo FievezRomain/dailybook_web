@@ -12,6 +12,8 @@ describe('customizeWalkRouteSchema', () => {
     const result = customizeWalkRouteSchema.parse({
       points: [],
       control_points: controlPoints,
+      start_point: point(2),
+      start_label: '12 Rue de la Mairie 18000 Bourges',
       route_type: 'loop',
       avoid_roads: true,
       avoid_water: false,
@@ -19,6 +21,7 @@ describe('customizeWalkRouteSchema', () => {
     });
 
     expect(result.control_points).toHaveLength(21);
+    expect(result.start_label).toBe('12 Rue de la Mairie 18000 Bourges');
   });
 
   it('garde une borne défensive à cent points de contrôle', () => {
@@ -29,6 +32,7 @@ describe('customizeWalkRouteSchema', () => {
       avoid_roads: false,
       avoid_water: false,
       prefer_scenic: false,
+      start_label: '12 Rue de la Mairie 18000 Bourges',
     })).toThrow();
   });
 });
@@ -42,6 +46,7 @@ describe('walkRouteProposalSchema', () => {
       avoid_roads: true,
       avoid_water: false,
       prefer_scenic: false,
+      start_label: '12 Rue de la Mairie 18000 Bourges',
       highlights: [],
       points: [point(0), point(1)],
       distance_meters: 1_200,
@@ -53,6 +58,7 @@ describe('walkRouteProposalSchema', () => {
     });
 
     expect(result.manual_geometry_segment_index).toBe(7);
+    expect(result.start_label).toBe('12 Rue de la Mairie 18000 Bourges');
     expect(result.manual_geometry_warning).toContain('étape 7');
   });
 });

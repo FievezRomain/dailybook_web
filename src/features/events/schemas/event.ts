@@ -176,6 +176,7 @@ export const walkRouteProposalSchema = z.object({
   avoid_roads: z.boolean(),
   avoid_water: z.boolean(),
   prefer_scenic: z.boolean(),
+  start_label: z.string().max(250).nullable().optional(),
   destination_label: z.string().max(250).nullable().optional(),
   highlights: z.array(walkRouteHighlightSchema).max(20),
   points: z.array(walkRoutePointSchema).min(2).max(10_000),
@@ -206,6 +207,7 @@ export const walkRoutePlanSchema = walkRouteProposalSchema.extend({
 export const generateWalkRouteProposalsSchema = z.object({
   start_latitude: z.number().min(-90).max(90),
   start_longitude: z.number().min(-180).max(180),
+  start_label: z.string().min(1).max(250).optional(),
   filter_mode: z.enum(['distance', 'duration']),
   min_distance_meters: z.number().int().min(1_000).max(30_000).optional(),
   max_distance_meters: z.number().int().min(1_000).max(30_000).optional(),
@@ -234,6 +236,8 @@ export const generateWalkRouteProposalsSchema = z.object({
 export const customizeWalkRouteSchema = z.object({
   points: z.array(walkRoutePointSchema).max(10_000).default([]),
   control_points: z.array(walkRoutePointSchema).max(100).optional(),
+  start_point: walkRoutePointSchema.optional(),
+  start_label: z.string().min(1).max(250).optional(),
   via_point: walkRoutePointSchema.optional(),
   avoid_point: walkRoutePointSchema.optional(),
   route_type: z.enum(['loop', 'one_way', 'out_and_back']),
