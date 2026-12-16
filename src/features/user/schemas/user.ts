@@ -40,7 +40,6 @@ export const openUserSessionSchema = z.object({
 const pictureFilenameSchema = z.string().regex(/^[a-f0-9]{32}\.(?:jpg|png|webp)$/);
 
 export const updateCurrentUserSchema = z.object({
-  newEmail: z.string().trim().email().max(STORAGE_TEXT_LIMITS.accountEmail).optional(),
   prenom: z.string().trim().min(1).max(STORAGE_TEXT_LIMITS.accountFirstName).optional(),
   image: pictureFilenameSchema.nullable().optional(),
 }).strict().refine((value) => Object.values(value).some((item) => item !== undefined), {
@@ -48,3 +47,11 @@ export const updateCurrentUserSchema = z.object({
 });
 
 export const userPictureFilenameSchema = pictureFilenameSchema;
+
+export const requestEmailChangeSchema = z.object({
+  newEmail: z.string().trim().toLowerCase().email().max(STORAGE_TEXT_LIMITS.accountEmail),
+}).strict();
+
+export const confirmEmailChangeSchema = z.object({
+  code: z.string().trim().regex(/^[A-Za-z0-9_-]{24}$/),
+}).strict();

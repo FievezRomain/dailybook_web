@@ -22,6 +22,7 @@ import {
   deleteCurrentAccount,
 } from "@/features/user/api/account-actions";
 import { useCurrentUser } from "@/features/user/hooks/use-current-user";
+import { confirmEmailChange, requestEmailChange } from "@/features/user/api/user-api";
 import { useLogoutCurrentUser } from "@/features/user/hooks/use-logout-current-user";
 import { useUpdateCurrentUser } from "@/features/user/hooks/use-update-current-user";
 import type { UserWithPicture } from "@/features/user/types/user";
@@ -58,25 +59,48 @@ function formatSubscriptionEndDate(value: string) {
 function ProfileEditor({
   user,
   onDone,
+  onEmailChanged,
 }: {
   user: UserWithPicture;
   onDone: () => void;
+  onEmailChanged: () => Promise<void>;
 }) {
   const { updateProfile, isPending, error } = useUpdateCurrentUser();
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
   const [saved, setSaved] = useState(false);
+  const [pendingEmail, setPendingEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [sending, setSending] = useState(false);
+  const [emailError, setEmailError] = useState('');
+  const busy = isPending || sending;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     setSaved(false);
-    const input = {
-      ...(name !== user.name ? { prenom: name } : {}),
-      ...(email !== user.email ? { newEmail: email } : {}),
-    };
-    if (Object.keys(input).length) {
-      await updateProfile(input);
-      setSaved(true);
+    setEmailError('');
+    setSending(true);
+    try {
+      if (pendingEmail) {
+        await confirmEmailChange(code);
+        toast('Adresse modifiée. Reconnectez-vous avec votre nouvelle adresse.');
+        await onEmailChanged();
+        return;
+      }
+      const newName = name.trim();
+      const newEmail = email.trim().toLowerCase();
+      if (newName !== user.name) {
+        await updateProfile({ prenom: newName });
+        setSaved(true);
+      }
+      if (newEmail !== user.email) {
+        await requestEmailChange(newEmail);
+        setPendingEmail(newEmail);
+      }
+    } catch (failure) {
+      setEmailError(failure instanceof Error ? failure.message : "La modification a échoué.");
+    } finally {
+      setSending(false);
     }
   }
 
@@ -90,7 +114,7 @@ function ProfileEditor({
       <DialogContent className="max-w-2xl gap-0 overflow-hidden rounded-[26px] bg-background p-0">
         <DialogHeader className="border-b bg-background px-6 py-5 pr-14">
           <p className="text-xs font-bold uppercase tracking-[0.12em] text-primary">
-            Compte · Étape unique
+            Compte
           </p>
           <DialogTitle className="mt-1 text-2xl">
             Modifier votre identité
@@ -109,6 +133,7 @@ function ProfileEditor({
                 maxLength={STORAGE_TEXT_LIMITS.accountFirstName}
                 required
                 autoFocus
+                disabled={!!pendingEmail || busy}
               />
             </label>
             <label className="grid gap-1.5 text-sm font-medium">
@@ -119,19 +144,26 @@ function ProfileEditor({
                 onChange={(event) => setEmail(event.target.value)}
                 maxLength={STORAGE_TEXT_LIMITS.accountEmail}
                 required
+                disabled={!!pendingEmail || busy}
               />
             </label>
+            {pendingEmail && (
+              <label className="grid gap-1.5 text-sm font-medium sm:col-span-2">
+                Code envoyé à {pendingEmail}
+                <Input value={code} onChange={(event) => setCode(event.target.value)} required autoComplete="one-time-code" />
+              </label>
+            )}
             {saved && (
               <p className="text-sm text-primary sm:col-span-2" role="status">
                 Profil enregistré.
               </p>
             )}
-            {error && (
+            {(emailError || error) && (
               <p
                 className="text-sm text-destructive sm:col-span-2"
                 role="alert"
               >
-                Le profil ne peut pas être enregistré.
+                {emailError || "Le profil ne peut pas être enregistré."}
               </p>
             )}
           </div>
@@ -141,11 +173,9 @@ function ProfileEditor({
             </Button>
             <Button
               type="submit"
-              disabled={
-                isPending || (name === user.name && email === user.email)
-              }
+              disabled={busy || (pendingEmail ? code.trim().length !== 24 : name.trim() === user.name && email.trim().toLowerCase() === user.email)}
             >
-              {isPending ? "Enregistrement…" : "Enregistrer"}
+              {busy ? "Enregistrement…" : pendingEmail ? "Confirmer l’adresse" : "Enregistrer"}
             </Button>
           </DialogFooter>
         </form>
@@ -552,9 +582,10 @@ export default function ProfileContent() {
         </header>
         {editing ? (
           <ProfileEditor
-            key={`${user.name}-${user.email}`}
+            key={user.id}
             user={user}
             onDone={() => setEditing(false)}
+            onEmailChanged={logout}
           />
         ) : (
           <dl className="mt-5 grid gap-3 sm:grid-cols-2">

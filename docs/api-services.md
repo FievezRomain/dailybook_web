@@ -109,7 +109,14 @@ La météo passe exclusivement par `GET /api/weather`, réservé à une session 
 
 Décision produit du 24 août 2026 : la création intelligente et les notes vocales/audio ne font pas partie du périmètre Vasco Web actuel. Aucune route `/api/ai/*` ou `/api/notes/voice/*` n’est exposée par le BFF, et aucun brouillon audio n’est envoyé au backend. Les routes FastAPI existantes restent internes et pourront faire l’objet d’un lot distinct si le produit réactive ces fonctionnalités.
 
-Le domaine utilisateur n’utilise plus `/api/user`. Après la création du cookie Firebase par `POST /api/session/login`, le navigateur appelle `POST /api/auth/session` avec le prénom Firebase et le fuseau IANA. Cette seconde étape ouvre ou rattache idempotemment le profil FastAPI. Si elle échoue, le client détruit immédiatement le cookie web. `GET /api/me` reste une lecture sans mutation et renvoie le profil filtré avec `subscription`, `dailyReminderEnabled` et les métadonnées de photo. `PATCH /api/me` accepte uniquement `prenom`, `newEmail` et `image`, puis relit la source backend avant de répondre.
+Le domaine utilisateur n’utilise plus `/api/user`. Après la création du cookie Firebase par `POST /api/session/login`, le navigateur appelle `POST /api/auth/session` avec le prénom Firebase et le fuseau IANA. Cette seconde étape ouvre ou rattache idempotemment le profil FastAPI. Si elle échoue, le client détruit immédiatement le cookie web. `GET /api/me` reste une lecture sans mutation et renvoie le profil filtré avec `subscription`, `dailyReminderEnabled` et les métadonnées de photo. `PATCH /api/me` accepte `prenom` et `image`, puis relit le profil.
+
+Pour changer l’e-mail, `POST /api/me/email-change` transmet `{ newEmail }`
+à FastAPI. `POST /api/me/email-change/confirm` transmet `{ code }` après
+réception de l’e-mail Brevo. Les mutations exigent une session récente.
+Le backend applique le changement via Firebase Admin et PostgreSQL en conservant
+le même UID et le même profil. Le navigateur termine ensuite sa session pour
+que l’utilisateur se reconnecte avec la nouvelle adresse.
 
 ## Format d’erreur web
 
