@@ -27,6 +27,14 @@ export async function closeAuthenticatedSession(): Promise<void> {
   await webApiClient.post('/session/logout');
 }
 
+export async function requestEmailChange(newEmail: string): Promise<void> {
+  await webApiClient.post('/me/email-change', { newEmail });
+}
+
+export async function confirmEmailChange(code: string): Promise<void> {
+  await webApiClient.post('/me/email-change/confirm', { code });
+}
+
 export async function getCurrentUser(): Promise<CurrentUser> {
   const response = await webApiClient.get('/me');
   return currentUserSchema.parse(response.data);
