@@ -13,7 +13,10 @@ export async function PUT(request: Request, context: RouteContext) {
   try {
     const id = eventIdSchema.parse((await context.params).id);
     const body = await parseJson(request, updateEventSchema);
-    return bffSuccess(eventListSchema.parse(await backendApiClient(`api/v1/events/${id}`, 'PUT', { ...body, id })));
+    const preserveReminder = body.notif === undefined;
+    return bffSuccess(eventListSchema.parse(await backendApiClient(
+      `api/v1/events/${id}`, 'PUT', { ...body, id, preserve_reminder: preserveReminder },
+    )));
   } catch (error) {
     return bffError(error);
   }

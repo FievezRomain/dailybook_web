@@ -110,7 +110,9 @@ const eventMutationFields = {
 } as const;
 
 export const createEventSchema = z.object(eventMutationFields).strict();
-export const updateEventSchema = z.object({ ...eventMutationFields, update_scope: recurrenceScopeSchema }).strict();
+export const updateEventSchema = z.object({
+  ...eventMutationFields, notif: z.string().nullable().optional(), update_scope: recurrenceScopeSchema,
+}).strict();
 export const patchEventSchema = z.object({
   state: optionalLimitedText(STORAGE_TEXT_LIMITS.eventState),
   commentaire: optionalText,

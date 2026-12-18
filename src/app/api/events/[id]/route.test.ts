@@ -41,6 +41,20 @@ describe('/api/events/[id]', () => {
     };
     const response = await PUT(request('PUT', 'http://localhost/api/events/4', body), context);
     expect(response.status).toBe(200);
-    expect(backendApiClient).toHaveBeenCalledWith('api/v1/events/4', 'PUT', { ...body, id: 4 });
+    expect(backendApiClient).toHaveBeenCalledWith('api/v1/events/4', 'PUT', {
+      ...body, id: 4, preserve_reminder: true,
+    });
+  });
+  it.each([null, 'Veille'])('transmet la modification explicite du rappel (%s)', async (notif) => {
+    backendApiClient.mockResolvedValue(events);
+    const body = {
+      nom: 'Vaccin', dateevent: '2026-09-01', animaux: [2], eventtype: 'rdv',
+      documents: [], shared_groups: [], update_scope: 'occurrence', notif,
+    };
+    const response = await PUT(request('PUT', 'http://localhost/api/events/4', body), context);
+    expect(response.status).toBe(200);
+    expect(backendApiClient).toHaveBeenCalledWith('api/v1/events/4', 'PUT', {
+      ...body, id: 4, preserve_reminder: false,
+    });
   });
 });
