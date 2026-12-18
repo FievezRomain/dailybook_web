@@ -47,6 +47,7 @@ L’achat d’un abonnement est réalisé sur le site marchand WordPress, jamais
 - Un animal reçu par partage ne peut pas être repartagé indirectement vers un autre groupe.
 - Les documents sont limités aux formats autorisés et contrôlés par entitlement et accès.
 - Les anniversaires et rappels annuels proviennent de `/events/highlights` ; le web ne les recalcule pas.
+- Pour les types avec rappels push, le web et le mobile proposent les délais de 30 minutes, 1 heure ou 1 jour avant l'événement. Le backend calcule l'instant d'envoi et conserve le rappel lors d'une édition qui ne modifie pas ce choix.
 - L’attribution « réalisé par » est calculée par le backend à partir des droits de partage. Le web n’affiche jamais l’email du réalisateur et accepte une attribution nominative, anonymisée (« membre autorisé » ou « ancien membre ») ou absente.
 
 ## Groupes

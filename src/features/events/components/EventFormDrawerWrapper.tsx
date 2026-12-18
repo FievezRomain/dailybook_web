@@ -9,6 +9,7 @@ import { attachEventDocument, deleteEventDocument } from "@/features/events/api/
 import type { CreateEventInput, Event, UpdateEventInput } from "@/features/events/types/event";
 import type { RecurrenceScope } from '@/features/events/types/event';
 import { useGroupsQuery } from '@/features/groups/hooks/use-groups';
+import { eventReminderInput, supportsEventReminder } from '@/features/events/utils/event-reminder';
 
 const text = (value: unknown) => value === undefined ? undefined : value === null || String(value).trim() === '' ? null : String(value).trim();
 const number = (value: unknown) => value === undefined ? undefined : value === null || value === '' ? null : Number(value);
@@ -42,7 +43,10 @@ export function EventFormDrawerWrapper() {
   async function handleSubmit(data: Partial<Event>, removedDocuments: string[], updateScope: RecurrenceScope) {
     const isCreation = Boolean(drawer.isDuplicate || !data.id);
     try {
-      const input = eventInput(data);
+      const reminder = supportsEventReminder(data.eventtype)
+        ? eventReminderInput(data.optionnotification, !isCreation && data.optionnotification === drawer.initialEvent?.optionnotification)
+        : {};
+      const input = { ...eventInput(data), ...reminder };
       if (isCreation) {
         await createEvent(input as CreateEventInput);
         toast.success("Événement créé avec succès.");
