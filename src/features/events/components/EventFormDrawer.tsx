@@ -53,6 +53,11 @@ import {
   getEligibleEventGroups,
 } from "../utils/event-sharing";
 import { RecurrenceScopeSelector } from "./RecurrenceScopeSelector";
+import {
+  eventReminderOptions,
+  getEventReminderOption,
+  supportsEventReminder,
+} from "../utils/event-reminder";
 
 type EventFormDrawerProps = {
   open: boolean;
@@ -111,6 +116,8 @@ export const EventFormDrawer = ({
   const eventTypeIcon = iconsMap[eventtype] || "event";
   const isEdit = Boolean(initialEvent?.id);
   const isRecurring = isRecurringEvent(initialEvent ?? {});
+  const reminderOption = getEventReminderOption(values.optionnotification)?.value;
+  const existingReminder = Boolean(values.optionnotification && values.optionnotification !== "none" && !reminderOption);
   const [updateScope, setUpdateScope] = useState<RecurrenceScope>("occurrence");
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [removedLinkedFiles, setRemovedLinkedFiles] = useState<string[]>([]);
@@ -444,6 +451,25 @@ export const EventFormDrawer = ({
                         onChange={handleChange}
                       />
                     </Field>
+                    {supportsEventReminder(eventtype) && (
+                      <Field label="Rappel">
+                        <Select
+                          value={reminderOption ?? (existingReminder ? "existing" : "none")}
+                          onValueChange={(value) => setValues((previous) => ({ ...previous, optionnotification: value }))}
+                        >
+                          <SelectTrigger aria-label="Rappel" className="w-full">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">Aucun rappel</SelectItem>
+                            {existingReminder && <SelectItem value="existing" disabled>Rappel existant</SelectItem>}
+                            {eventReminderOptions.map(({ value, label }) => (
+                              <SelectItem key={value} value={value}>{label}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </Field>
+                    )}
                     <Field label="Lieu">
                       <Input
                         name="lieu"

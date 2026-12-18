@@ -89,6 +89,7 @@ const eventMutationFields = {
   categoriedepense: optionalLimitedText(STORAGE_TEXT_LIMITS.eventCategory),
   notif: optionalText,
   optionnotif: optionalText,
+  timezone: optionalText,
   rappelnotification: optionalText,
   heuredebutbalade: optionalLimitedText(STORAGE_TEXT_LIMITS.eventText),
   datefinbalade: optionalDate,

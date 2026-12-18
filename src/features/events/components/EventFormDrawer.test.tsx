@@ -4,6 +4,23 @@ import { describe, expect, it, vi } from "vitest";
 import { EventFormDrawer } from "./EventFormDrawer";
 
 describe("EventFormDrawer", () => {
+  it("affiche le délai du rappel enregistré sur un rendez-vous", () => {
+    render(
+      <EventFormDrawer
+        open
+        animals={[]}
+        groups={[]}
+        isPremium
+        onClose={vi.fn()}
+        onSubmit={vi.fn()}
+        onUpdateAnimalImage={vi.fn()}
+        initialEvent={{ id: 42, eventtype: "rdv", dateevent: "2099-12-19", optionnotification: "1h" }}
+      />,
+    );
+
+    expect(screen.getByRole("combobox", { name: "Rappel" })).toHaveTextContent("1 heure avant");
+  });
+
   it("permet de choisir le type lorsqu’une création démarre depuis une date seule", () => {
     render(
       <EventFormDrawer
