@@ -59,7 +59,8 @@ describe('use-events', () => {
     expect(api.updateEvent).toHaveBeenCalledWith(8, { nom: 'Rappel' });
     expect(api.patchEvent).toHaveBeenCalledWith(8, { state: 'Terminé' });
     expect(api.deleteEvent).toHaveBeenCalledWith(8, 'series');
-    expect(result.current.events).toEqual([]);
+    expect(client.getQueryData(eventListQueryKey({ dateTo: '2026-09-30' }))).toEqual([]);
+    await waitFor(() => expect(result.current.events).toEqual([]));
     expect(client.getQueryData(unrelatedKey)).toBe(unrelated);
     expect(api.getEvents).toHaveBeenCalledTimes(1);
   });
