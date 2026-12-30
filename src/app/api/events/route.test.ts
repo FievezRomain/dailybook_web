@@ -50,12 +50,12 @@ describe('/api/events', () => {
     );
   });
   it('valide la création', async () => {
-    backendApiClient.mockResolvedValue([event]);
+    backendApiClient.mockResolvedValue({ event_id: 4, upserted: [event], removed_ids: [] });
     const response = await POST(request({
       nom: 'Vaccin', dateevent: '2026-09-01', animaux: [2], eventtype: 'soins', state: 'À faire',
     }));
     expect(response.status).toBe(201);
-    expect(backendApiClient).toHaveBeenCalledWith('api/v1/events', 'POST', expect.objectContaining({
+    expect(backendApiClient).toHaveBeenCalledWith('api/v1/events?response=changes', 'POST', expect.objectContaining({
       nom: 'Vaccin', animaux: [2], documents: [], shared_groups: [],
     }));
   });

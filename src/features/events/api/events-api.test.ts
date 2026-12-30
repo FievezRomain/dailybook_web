@@ -17,7 +17,7 @@ vi.mock("@/shared/security/presigned-url", () => ({
 }));
 
 import {
-  attachEventDocument, createEvent, deleteEvent, deleteEventDocument, getEventDocumentUrl,
+  attachEventDocument, createEvent, deleteEvent, deleteEventDocument, getEvent, getEventDocumentUrl,
   getEventHighlights, getEvents, patchEvent, updateEvent,
 } from "./events-api";
 
@@ -51,19 +51,24 @@ describe("getEventDocumentUrl", () => {
         animal_ids: [3],
       }],
     });
-    mocks.post.mockResolvedValue({ data: [event] });
-    mocks.put.mockResolvedValue({ data: [event] });
-    mocks.patch.mockResolvedValue({ data: [event] });
-    mocks.delete.mockResolvedValue({ data: [event] });
+    const changed = { event_id: 8, upserted: [event], removed_ids: [] };
+    const deleted = { event_id: 8, upserted: [], removed_ids: [8] };
+    mocks.get.mockResolvedValueOnce({ data: event });
+    mocks.post.mockResolvedValue({ data: changed });
+    mocks.put.mockResolvedValue({ data: changed });
+    mocks.patch.mockResolvedValue({ data: changed });
+    mocks.delete.mockResolvedValue({ data: deleted });
 
     await expect(getEvents()).resolves.toEqual([event]);
     await expect(getEventHighlights(2026)).resolves.toHaveLength(1);
-    await expect(createEvent(event as never)).resolves.toEqual([event]);
-    await expect(updateEvent(8, event as never)).resolves.toEqual([event]);
-    await expect(patchEvent(8, { state: 'TerminÃ©' })).resolves.toEqual([event]);
-    await expect(deleteEvent(8, 'series')).resolves.toEqual([event]);
+    await expect(getEvent(8)).resolves.toEqual(event);
+    await expect(createEvent(event as never)).resolves.toEqual(changed);
+    await expect(updateEvent(8, event as never)).resolves.toEqual(changed);
+    await expect(patchEvent(8, { state: 'Terminé' })).resolves.toEqual(changed);
+    await expect(deleteEvent(8, 'series')).resolves.toEqual(deleted);
 
     expect(mocks.get).toHaveBeenNthCalledWith(2, '/events/highlights?year=2026');
+    expect(mocks.get).toHaveBeenNthCalledWith(3, '/events/8');
     expect(mocks.delete).toHaveBeenCalledWith('/events/8?scope=series');
   });
 

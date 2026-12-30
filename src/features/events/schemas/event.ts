@@ -31,6 +31,7 @@ export const eventSchema = z.object({
   id: positiveId,
   nom: requiredText,
   dateevent: dateSchema,
+  calendar_end: optionalDate,
   animaux: z.array(positiveId).default([]),
   eventtype: requiredText,
   state: requiredText,
@@ -63,6 +64,11 @@ export const eventSchema = z.object({
   todisplay: z.boolean().nullable().optional().transform((value) => value ?? true),
 });
 export const eventListSchema = z.array(eventSchema);
+export const eventChangesSchema = z.object({
+  event_id: positiveId,
+  upserted: eventListSchema,
+  removed_ids: z.array(positiveId),
+});
 export const eventListQuerySchema = z.object({
   date_from: dateSchema.optional(),
   date_to: dateSchema.optional(),

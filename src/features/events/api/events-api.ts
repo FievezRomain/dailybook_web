@@ -1,6 +1,6 @@
 import { webApiClient } from '@/shared/api/web-api-client';
 import { validatePresignedUrl } from '@/shared/security/presigned-url';
-import { eventHighlightListSchema, eventListSchema } from '../schemas/event';
+import { eventChangesSchema, eventHighlightListSchema, eventListSchema, eventSchema } from '../schemas/event';
 import type {
   CreateEventInput, PatchEventInput, RecurrenceScope, UpdateEventInput,
 } from '../types/event';
@@ -35,19 +35,23 @@ export async function getEventHighlights(year: number) {
 }
 
 export async function createEvent(input: CreateEventInput) {
-  return eventListSchema.parse((await webApiClient.post('/events', input)).data);
+  return eventChangesSchema.parse((await webApiClient.post('/events', input)).data);
 }
 
 export async function updateEvent(id: number, input: UpdateEventInput) {
-  return eventListSchema.parse((await webApiClient.put(`/events/${id}`, input)).data);
+  return eventChangesSchema.parse((await webApiClient.put(`/events/${id}`, input)).data);
 }
 
 export async function patchEvent(id: number, input: PatchEventInput) {
-  return eventListSchema.parse((await webApiClient.patch(`/events/${id}`, input)).data);
+  return eventChangesSchema.parse((await webApiClient.patch(`/events/${id}`, input)).data);
 }
 
 export async function deleteEvent(id: number, scope: RecurrenceScope = 'occurrence') {
-  return eventListSchema.parse((await webApiClient.delete(`/events/${id}?scope=${scope}`)).data);
+  return eventChangesSchema.parse((await webApiClient.delete(`/events/${id}?scope=${scope}`)).data);
+}
+
+export async function getEvent(id: number) {
+  return eventSchema.parse((await webApiClient.get(`/events/${id}`)).data);
 }
 
 export async function getEventDocumentUrl(eventId: number, filename: string) {
