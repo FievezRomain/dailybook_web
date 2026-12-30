@@ -71,6 +71,12 @@ test.describe('parcours Objectifs et Statistiques', () => {
         await page.setViewportSize({ width, height: 900 })
         await page.goto('/performances/objectives')
         await expect(page.locator('h1[data-page-title]')).toHaveText('Objectifs')
+        const statusTabs = page.getByRole('tablist', { name: 'État des objectifs' })
+        await expect(statusTabs.getByRole('tab')).toHaveCount(3)
+        await expect.poll(() => statusTabs.evaluate((tabs) => {
+          const right = tabs.parentElement!.getBoundingClientRect().right
+          return tabs.getBoundingClientRect().right <= right && tabs.scrollWidth <= tabs.clientWidth
+        })).toBe(true)
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
         await page.goto('/performances/statistics')
         await expect(page.getByText('Observez une tendance, comparez vos animaux et retrouvez chaque valeur qui compose le résultat.')).toBeVisible()

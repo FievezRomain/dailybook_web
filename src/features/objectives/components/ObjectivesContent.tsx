@@ -68,9 +68,9 @@ export default function ObjectivesContent() {
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">{filterLabel}</p>
             <h3 id="objective-list-heading" className="mt-1 text-2xl font-semibold tracking-[-0.02em]">{status === 'ongoing' ? 'Objectifs en cours' : status === 'completed' ? 'Objectifs terminés' : 'Objectifs expirés'}</h3>
           </div>
-          <div className="inline-flex rounded-[14px] bg-muted/60 p-1" role="tablist" aria-label="État des objectifs">
+          <div className="inline-flex max-w-full flex-wrap rounded-[14px] bg-muted/60 p-1" role="tablist" aria-label="État des objectifs">
             {([['ongoing', 'En cours', overview.active], ['completed', 'Terminés', overview.completed], ['expired', 'Expirés', overview.expired]] as const).map(([value, label, count]) => (
-              <button key={value} type="button" role="tab" aria-selected={status === value} onClick={() => setStatus(value)} className={cn('inline-flex min-h-10 items-center gap-2 rounded-[11px] px-4 text-sm font-semibold text-muted-foreground transition-[background-color,color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', status === value && 'bg-card text-foreground shadow-sm')}>
+              <button key={value} type="button" role="tab" aria-selected={status === value} onClick={() => setStatus(value)} className={cn('inline-flex min-h-10 items-center gap-1.5 rounded-[11px] px-2.5 text-sm font-semibold text-muted-foreground transition-[background-color,color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-2 sm:px-4', status === value && 'bg-card text-foreground shadow-sm')}>
                 {status === value && <Check className="size-4 text-primary" aria-hidden="true" />}{label}<span className="rounded-full bg-muted px-2 py-0.5 text-[11px] tabular-nums">{count}</span>
               </button>
             ))}
