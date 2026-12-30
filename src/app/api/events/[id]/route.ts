@@ -28,7 +28,9 @@ export async function PATCH(request: Request, context: RouteContext) {
   try {
     const id = eventIdSchema.parse((await context.params).id);
     const body = await parseJson(request, patchEventSchema);
-    return bffSuccess(eventListSchema.parse(await backendApiClient(`api/v1/events/${id}`, 'PATCH', { ...body, id })));
+    return bffSuccess(eventListSchema.parse(await backendApiClient(
+      `api/v1/events/${id}?only_event=true`, 'PATCH', { ...body, id },
+    )));
   } catch (error) {
     return bffError(error);
   }

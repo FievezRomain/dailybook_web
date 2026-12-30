@@ -39,14 +39,7 @@ export function isRecurringEvent(event: Partial<Event>) {
 }
 
 const eventDate = (event: Event) => startOfDay(parseISO(event.dateevent));
-export const hasCompletedState = (event: Event) =>
-  ['completed', 'done', 'termine', 'true'].includes(
-    event.state
-      .trim()
-      .normalize('NFD')
-      .replace(/\p{Diacritic}/gu, '')
-      .toLocaleLowerCase('fr-FR'),
-  );
+export const hasCompletedState = (event: Event) => event.is_completed;
 
 export const filterToday = (events: Event[], referenceDate = new Date()) =>
   events.filter((event) => isSameDay(eventDate(event), referenceDate));

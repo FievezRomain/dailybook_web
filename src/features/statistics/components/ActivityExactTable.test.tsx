@@ -10,7 +10,7 @@ const event = {
   dateevent: '2026-09-14',
   animaux: [4],
   eventtype: 'entrainement',
-  state: 'Terminé',
+  state: 'Terminé', is_completed: true,
   note: 3,
   documents: [],
   shared_groups: [],

@@ -16,9 +16,10 @@ function request(body: unknown) {
 
 describe('/api/objectifs/[id]/subtasks/[subtaskId]', () => {
   it('borne la mutation atomique au booléen state', async () => {
-    backendApiClient.mockResolvedValue({ id: 9, state: true });
+    backendApiClient.mockResolvedValue({ id: 9, state: true, objective_status: 'completed' });
     const response = await PATCH(request({ state: true }), context);
     expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ id: 9, state: true, objective_status: 'completed' });
     expect(backendApiClient).toHaveBeenCalledWith('api/v1/objectifs/3/subtasks/9', 'PATCH', { state: true });
 
     expect((await PATCH(request({ state: true, title: 'injecté' }), context)).status).toBe(422);

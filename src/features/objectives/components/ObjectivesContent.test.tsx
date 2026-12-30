@@ -17,8 +17,8 @@ import ObjectivesContent from './ObjectivesContent'
 describe('ObjectivesContent', () => {
   it('sépare les objectifs actifs des objectifs terminés sans bloc de synthèse', () => {
     queryState = { objectives: [
-      { id: 1, title: 'Routine', animaux: [], sousetapes: [{ id: 1, state: false }] },
-      { id: 2, title: 'Poids cible', animaux: [], sousetapes: [{ id: 2, state: true }] },
+      { id: 1, title: 'Routine', status: 'in_progress', animaux: [], sousetapes: [{ id: 1, state: false }] },
+      { id: 2, title: 'Poids cible', status: 'completed', animaux: [], sousetapes: [{ id: 2, state: true }] },
     ], isLoading: false, isError: false, refetch }
 
     render(<ObjectivesContent />)
@@ -36,7 +36,7 @@ describe('ObjectivesContent', () => {
 
   it('retire les objectifs dépassés des objectifs en cours et les conserve dans Expirés', () => {
     queryState = { objectives: [
-      { id: 3, title: 'Ancien objectif', datefin: '2000-01-01', animaux: [], sousetapes: [{ id: 3, state: false }] },
+      { id: 3, title: 'Ancien objectif', status: 'expired', datefin: '2000-01-01', animaux: [], sousetapes: [{ id: 3, state: false }] },
     ], isLoading: false, isError: false, refetch }
 
     render(<ObjectivesContent />)

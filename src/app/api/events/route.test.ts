@@ -6,7 +6,7 @@ vi.mock('@/shared/api/backend-api-client', () => ({ backendApiClient }));
 import { GET, POST } from './route';
 
 const event = {
-  id: 4, nom: 'Vaccin', dateevent: '2026-09-01', animaux: [2], eventtype: 'soins', state: 'À faire',
+  id: 4, nom: 'Vaccin', dateevent: '2026-09-01', animaux: [2], eventtype: 'soins', state: 'À faire', is_completed: false,
   documents: [], shared_groups: [], todisplay: true,
 };
 function request(body: unknown) {

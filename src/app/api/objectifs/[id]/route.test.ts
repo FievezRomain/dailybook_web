@@ -21,7 +21,7 @@ describe('/api/objectifs/[id]', () => {
     const objective = {
       id: 3, title: 'Nouveau titre', animaux: [], sousetapes: [{ id: 9, etape: 'Étape', state: true, order: 1 }],
     };
-    backendApiClient.mockResolvedValue(objective);
+    backendApiClient.mockResolvedValue({ ...objective, status: 'completed' });
     const body = { ...objective };
     const response = await PUT(request('PUT', body), context);
 

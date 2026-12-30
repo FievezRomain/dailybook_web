@@ -12,7 +12,7 @@ vi.mock('@/features/animals/components/AnimalAvatar', () => ({
 
 const objective = {
   id: 8,
-  title: 'Reprendre le travail',
+  title: 'Reprendre le travail', status: 'in_progress',
   temporalityobjectif: 'tobedelete',
   animaux: [2],
   sousetapes: [
@@ -51,6 +51,7 @@ describe('ObjectiveCard', () => {
       <ObjectiveCard
         objective={{
           ...objective,
+          status: 'completed',
           sousetapes: objective.sousetapes.map((step) => ({ ...step, state: true })),
         }}
         animals={[animal]}

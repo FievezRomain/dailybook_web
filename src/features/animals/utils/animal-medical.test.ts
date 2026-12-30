@@ -9,7 +9,7 @@ function event(overrides: Partial<Event>): Event {
     dateevent: '2026-08-01',
     animaux: [4],
     eventtype: 'soins',
-    state: 'Terminé',
+    state: 'Terminé', is_completed: true,
     documents: [],
     shared_groups: [],
     todisplay: true,

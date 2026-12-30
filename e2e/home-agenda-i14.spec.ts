@@ -17,9 +17,9 @@ async function mockI14Data(page: Page) {
       { id: 3, nom: 'Nox', espece: 'Chien', datenaissance: '2021-04-12', provenance: 'owner' },
     ] });
     if (pathname === '/api/events') return route.fulfill({ json: [
-      { id: 8, nom: 'Vaccin annuel', dateevent: format(today, 'yyyy-MM-dd'), animaux: [2], eventtype: 'rdv', state: 'À faire', heuredebutevent: '14:00', documents: [], shared_groups: [], todisplay: true },
-      { id: 9, nom: 'Balade de Nox', dateevent: format(today, 'yyyy-MM-dd'), animaux: [3], eventtype: 'balade', state: 'À faire', heuredebutevent: '17:00', documents: [], shared_groups: [], todisplay: true },
-      { id: 10, nom: 'Soin demain', dateevent: format(tomorrow, 'yyyy-MM-dd'), animaux: [2], eventtype: 'soins', state: 'À faire', heuredebutevent: '09:00', documents: [], shared_groups: [], todisplay: true },
+      { id: 8, nom: 'Vaccin annuel', dateevent: format(today, 'yyyy-MM-dd'), animaux: [2], eventtype: 'rdv', state: 'À faire', is_completed: false, heuredebutevent: '14:00', documents: [], shared_groups: [], todisplay: true },
+      { id: 9, nom: 'Balade de Nox', dateevent: format(today, 'yyyy-MM-dd'), animaux: [3], eventtype: 'balade', state: 'À faire', is_completed: false, heuredebutevent: '17:00', documents: [], shared_groups: [], todisplay: true },
+      { id: 10, nom: 'Soin demain', dateevent: format(tomorrow, 'yyyy-MM-dd'), animaux: [2], eventtype: 'soins', state: 'À faire', is_completed: false, heuredebutevent: '09:00', documents: [], shared_groups: [], todisplay: true },
     ] });
     if (pathname === '/api/events/highlights') return route.fulfill({ json: [] });
     if (pathname === '/api/weather/locations') return route.fulfill({ json: [
@@ -36,10 +36,10 @@ async function mockI14Data(page: Page) {
     }
     if (pathname === '/api/objectifs') return route.fulfill({ json: [{
       id: 21,
-      title: 'Préparer la reprise sportive',
+      title: 'Préparer la reprise sportive', status: 'in_progress',
       temporalityobjectif: 'Mois',
       datedebut: format(today, 'yyyy-MM-dd'),
-      datefin: format(addDays(today, 30), 'yyyy-MM-dd'),
+      datefin: null,
       animaux: [3],
       sousetapes: [
         { id: 31, etape: 'Planifier trois sorties', state: true, order: 1, objectif_id: 21 },
@@ -69,6 +69,7 @@ test('clôture visuelle et interactive I14 pour Home et Agenda', async ({ contex
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/dashboard');
+    await expect(page.getByText('Préparer la reprise sportive')).toBeVisible();
     await page.waitForLoadState('networkidle');
     const todayTile = page.locator('.react-grid-item').filter({ has: page.getByRole('heading', { name: 'Aujourd’hui' }) });
     const upcomingTile = page.locator('.react-grid-item').filter({ has: page.getByRole('heading', { name: 'Prochains jours' }) });

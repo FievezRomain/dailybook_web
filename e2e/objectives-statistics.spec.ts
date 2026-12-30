@@ -20,13 +20,13 @@ test.describe('parcours Objectifs et Statistiques', () => {
       await page.route('**/api/objectifs', async route => {
         if (route.request().method() === 'GET') return route.fulfill({ json: objectives })
         if (route.request().method() === 'POST') {
-          const created = { id: 8, ...(route.request().postDataJSON() as Record<string, unknown>), sousetapes: [{ id: 3, etape: 'Peser Moka', state: false, order: 1 }] }
+          const created = { id: 8, ...(route.request().postDataJSON() as Record<string, unknown>), status: 'in_progress', sousetapes: [{ id: 3, etape: 'Peser Moka', state: false, order: 1 }] }
           objectives.push(created)
           return route.fulfill({ json: created })
         }
         return route.fallback()
       })
-      await page.route('**/api/objectifs/8/subtasks/3', route => route.fulfill({ json: { id: 3, state: true } }))
+      await page.route('**/api/objectifs/8/subtasks/3', route => route.fulfill({ json: { id: 3, state: true, objective_status: 'completed' } }))
 
       await page.goto('/performances/objectives')
       await page.getByRole('button', { name: 'Créer', exact: true }).first().click()

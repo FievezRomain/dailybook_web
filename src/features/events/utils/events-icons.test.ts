@@ -3,13 +3,14 @@ import { describe, expect, it } from 'vitest'
 import { colorsMap, eventTypeOptions, filterLate, formatWalkDuration, getEventFormInitialValues, getEventTypeRecurrenceDefaults, iconsMap, isRecurringEvent, mapEventData } from './events'
 import type { Event } from '../types/event'
 
-const event = (id: number, dateevent: string, state: string): Event => ({
+const event = (id: number, dateevent: string, state: string, is_completed = false): Event => ({
   id,
   nom: `Événement ${id}`,
   dateevent,
   eventtype: 'autre',
   animaux: [],
   state,
+  is_completed,
   documents: [],
   shared_groups: [],
   todisplay: true,
@@ -71,7 +72,7 @@ describe('registre d’icônes des événements', () => {
       dateevent: '2026-09-04',
       eventtype: 'inconnu',
       animaux: [],
-      state: 'À faire',
+      state: 'À faire', is_completed: false,
       documents: [],
       shared_groups: [],
       todisplay: true,
@@ -90,10 +91,10 @@ describe('registre d’icônes des événements', () => {
     const lateEvents = filterLate([
       event(1, '2026-09-15', 'À faire'),
       event(2, '2026-09-16', 'En cours'),
-      event(3, '2026-09-14', 'Terminé'),
+      event(3, '2026-09-14', ' Terminé ', true),
       event(4, '2026-09-17', 'À faire'),
       event(5, '2026-09-18', 'À faire'),
-      event(6, '2026-09-13', 'completed'),
+      event(6, '2026-09-13', 'completed', true),
     ], referenceDate)
 
     expect(lateEvents.map(({ id }) => id)).toEqual([1, 2])

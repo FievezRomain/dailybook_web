@@ -6,7 +6,7 @@ vi.mock('@/shared/api/backend-api-client', () => ({ backendApiClient }));
 import { DELETE, PATCH, PUT } from './route';
 
 const events = [{
-  id: 4, nom: 'Vaccin', dateevent: '2026-09-01', animaux: [2], eventtype: 'soins', state: 'Terminé',
+  id: 4, nom: 'Vaccin', dateevent: '2026-09-01', animaux: [2], eventtype: 'soins', state: 'Terminé', is_completed: true,
   documents: [], shared_groups: [], todisplay: true,
 }];
 const context = { params: Promise.resolve({ id: '4' }) };
@@ -24,7 +24,7 @@ describe('/api/events/[id]', () => {
     backendApiClient.mockResolvedValue(events);
     const response = await PATCH(request('PATCH', 'http://localhost/api/events/4', { state: 'Terminé' }), context);
     expect(response.status).toBe(200);
-    expect(backendApiClient).toHaveBeenCalledWith('api/v1/events/4', 'PATCH', { id: 4, state: 'Terminé' });
+    expect(backendApiClient).toHaveBeenCalledWith('api/v1/events/4?only_event=true', 'PATCH', { id: 4, state: 'Terminé' });
   });
   it('exige un scope de récurrence valide pour la suppression', async () => {
     backendApiClient.mockResolvedValue(events);

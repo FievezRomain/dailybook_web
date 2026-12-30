@@ -21,6 +21,7 @@ function medicalEvent(id: number, overrides: Partial<Event> = {}): Event {
     animaux: [12],
     eventtype: 'soins',
     state: 'À faire',
+    is_completed: false,
     documents: [],
     shared_groups: [],
     todisplay: true,

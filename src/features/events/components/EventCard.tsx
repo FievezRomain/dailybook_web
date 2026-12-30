@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useOptimistic, useTransition } from 'react'
 
 import { AnimalAvatar } from '@/features/animals/components/AnimalAvatar'
 import type { Animal } from '@/features/animals/types/animal'
@@ -22,7 +22,7 @@ interface EventCardProps {
   animals: Animal[]
   onEdit: () => void
   onDelete: () => void
-  onComplete: (id: number, event: Event) => void
+  onComplete: (id: number, event: Event) => void | Promise<void>
   onOpenDrawer: (event: MappedEvent) => void
   onDuplicate: () => void
   onUpdateAnimalImage: (id: number, imageObj: ImageSigned) => void
@@ -47,13 +47,16 @@ export const EventCard = ({
   onUpdateAnimalImage,
   strikeCompleted = false,
 }: EventCardProps) => {
-  const [completed, setCompleted] = useState(hasCompletedState(event))
+  const [completed, setCompleted] = useOptimistic(hasCompletedState(event))
+  const [pending, startTransition] = useTransition()
   const toneClass = eventToneClasses[event.eventtype] ?? eventToneClasses.autre
 
   function handleComplete() {
     const newStatus = !completed
-    setCompleted(newStatus)
-    onComplete(event.id, { ...event, state: newStatus ? 'Terminé' : 'En cours' })
+    startTransition(async () => {
+      setCompleted(newStatus)
+      await onComplete(event.id, { ...event, state: newStatus ? 'Terminé' : 'En cours' })
+    })
   }
 
   return (
@@ -112,7 +115,7 @@ export const EventCard = ({
             <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={onDelete}>Supprimer</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <CustomCheckbox checked={completed} onChange={(changeEvent) => { changeEvent.stopPropagation(); handleComplete() }} label={completed ? `Marquer ${event.nom} comme à faire` : `Marquer ${event.nom} comme terminé`} />
+        <CustomCheckbox checked={completed} disabled={pending} onChange={(changeEvent) => { changeEvent.stopPropagation(); handleComplete() }} label={completed ? `Marquer ${event.nom} comme à faire` : `Marquer ${event.nom} comme terminé`} />
       </div>
     </Card>
   )

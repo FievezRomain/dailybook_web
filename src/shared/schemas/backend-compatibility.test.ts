@@ -12,7 +12,7 @@ describe('compatibilité des lectures backend', () => {
       nom: 'Visite',
       dateevent: '2026-08-25',
       eventtype: 'medical',
-      state: 'planned',
+      state: 'planned', is_completed: false,
       documents: [{ name: '1720000000000_compte rendu.pdf' }],
       shared_groups: null,
     });
@@ -27,6 +27,7 @@ describe('compatibilité des lectures backend', () => {
       title: 'Progresser',
       datedebut: '2026-08-25T00:00:00',
       datefin: '2026-09-25 00:00:00',
+      status: 'in_progress',
     });
     expect(objective.datedebut).toBe('2026-08-25');
     expect(objective.datefin).toBe('2026-09-25');
