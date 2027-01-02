@@ -163,4 +163,35 @@ describe("EventFormDrawer", () => {
       screen.queryByText("Modifier une série récurrente"),
     ).not.toBeInTheDocument();
   });
+
+  it("propose un seul rappel annuel à partir de la première occurrence pour toute la série", () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(
+      <EventFormDrawer
+        open
+        animals={[]}
+        groups={[]}
+        isPremium
+        onClose={vi.fn()}
+        onSubmit={onSubmit}
+        onUpdateAnimalImage={vi.fn()}
+        initialEvent={{
+          id: 42, eventtype: "soins", nom: "Vaccin", dateevent: "2099-12-19",
+          datefinsoins: "2099-12-23", animaux: [1], frequencevalue: "daily",
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Continuer" }));
+    fireEvent.click(screen.getByRole("radio", { name: /Toute la série/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Continuer" }));
+
+    expect(screen.getByText("Un seul rappel, un an après la première occurrence.")).toBeVisible();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Me rappeler dans un an" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Commentaire" }), { target: { value: "é".repeat(5000) } });
+    expect(screen.getByText("5000/5000")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer les modifications" }));
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ rappelnotification: "Annee", commentaire: "é".repeat(5000) }), [], "series",
+    );
+  });
 });
