@@ -9,7 +9,8 @@ import { attachEventDocument, deleteEventDocument } from "@/features/events/api/
 import type { CreateEventInput, Event, UpdateEventInput } from "@/features/events/types/event";
 import type { RecurrenceScope } from '@/features/events/types/event';
 import { useGroupsQuery } from '@/features/groups/hooks/use-groups';
-import { eventReminderInput, supportsEventReminder } from '@/features/events/utils/event-reminder';
+import { annualEventReminderInput, eventReminderInput, isAnnualEventReminder, supportsAnnualEventReminder, supportsEventReminder } from '@/features/events/utils/event-reminder';
+import { isRecurringEvent } from '@/features/events/utils/events';
 
 const text = (value: unknown) => value === undefined ? undefined : value === null || String(value).trim() === '' ? null : String(value).trim();
 const number = (value: unknown) => value === undefined ? undefined : value === null || value === '' ? null : Number(value);
@@ -20,7 +21,6 @@ function eventInput(data: Partial<Event>) {
     eventtype: String(data.eventtype ?? '').trim(), state: String(data.state || 'À faire'),
     heuredebutevent: text(data.heuredebutevent), lieu: text(data.lieu), specialiste: text(data.specialiste),
     depense: number(data.depense), categoriedepense: text(data.categoriedepense),
-    rappelnotification: text(data.rappelnotification),
     heuredebutbalade: text(data.heuredebutbalade), datefinbalade: text(data.datefinbalade),
     heurefinbalade: text(data.heurefinbalade), discipline: text(data.discipline), note: number(data.note),
     epreuve: text(data.epreuve), dossart: text(data.dossart), placement: text(data.placement),
@@ -46,7 +46,16 @@ export function EventFormDrawerWrapper() {
       const reminder = supportsEventReminder(data.eventtype)
         ? eventReminderInput(data.optionnotification, !isCreation && data.optionnotification === drawer.initialEvent?.optionnotification)
         : {};
-      const input = { ...eventInput(data), ...reminder };
+      const initial = drawer.initialEvent;
+      const annual = supportsAnnualEventReminder(data.eventtype)
+        && (isCreation || !isRecurringEvent(initial ?? {}) || updateScope === 'series')
+        ? annualEventReminderInput(isAnnualEventReminder(data.rappelnotification),
+          !isCreation && isAnnualEventReminder(initial?.rappelnotification))
+        : {};
+      const input = {
+        ...eventInput(data), ...reminder, ...annual,
+        commentaire: !isCreation && data.commentaire === initial?.commentaire ? undefined : text(data.commentaire),
+      };
       if (isCreation) {
         await createEvent(input as CreateEventInput);
         toast.success("Événement créé avec succès.");
@@ -64,7 +73,8 @@ export function EventFormDrawerWrapper() {
     } catch (e) {
       Sentry.captureException(e, {
         extra: {
-          data,
+          eventId: data.id,
+          eventType: data.eventtype,
           isDuplicate: drawer.isDuplicate,
           userId: user?.id,
         }

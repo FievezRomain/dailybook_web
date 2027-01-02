@@ -56,6 +56,8 @@ import { RecurrenceScopeSelector } from "./RecurrenceScopeSelector";
 import {
   eventReminderOptions,
   getEventReminderOption,
+  isAnnualEventReminder,
+  supportsAnnualEventReminder,
   supportsEventReminder,
 } from "../utils/event-reminder";
 
@@ -110,7 +112,7 @@ export const EventFormDrawer = ({
     handleTextareaChange,
     handleSubmit,
     setValues,
-  } = useEventForm(getEventFormInitialValues(initialEvent));
+  } = useEventForm(getEventFormInitialValues(initialEvent), isDuplicate);
   const eventtype = values.eventtype as keyof typeof titleMap;
   const eventTitle = titleMap[eventtype] || "Événement";
   const eventTypeIcon = iconsMap[eventtype] || "event";
@@ -119,6 +121,9 @@ export const EventFormDrawer = ({
   const reminderOption = getEventReminderOption(values.optionnotification)?.value;
   const existingReminder = Boolean(values.optionnotification && values.optionnotification !== "none" && !reminderOption);
   const [updateScope, setUpdateScope] = useState<RecurrenceScope>("occurrence");
+  const [annualReminder, setAnnualReminder] = useState(
+    () => !isDuplicate && isAnnualEventReminder(initialEvent?.rappelnotification),
+  );
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [removedLinkedFiles, setRemovedLinkedFiles] = useState<string[]>([]);
   const [filePendingRemoval, setFilePendingRemoval] = useState<string>();
@@ -159,6 +164,8 @@ export const EventFormDrawer = ({
     values.frequencevalue ??
     "none";
   const toneClass = eventToneClasses[eventtype] ?? eventToneClasses.autre;
+  const canEditAnnualReminder = supportsAnnualEventReminder(eventtype)
+    && (!isRecurring || isDuplicate || updateScope === "series");
 
   useEffect(() => {
     if (!values.dateevent || lastStateDateRef.current === values.dateevent)
@@ -208,6 +215,7 @@ export const EventFormDrawer = ({
   }
 
   async function handleSave(data: Partial<Event>) {
+    if (canEditAnnualReminder) data.rappelnotification = annualReminder ? "Annee" : undefined;
     const alreadyUploaded = isDuplicate ? [] : initialEvent?.documents || [];
     const uploadedNames = [...alreadyUploaded];
     const uploadedThisSession: string[] = [];
@@ -864,14 +872,32 @@ export const EventFormDrawer = ({
                     )}
                   </FormSection>
                 )}
+                {canEditAnnualReminder && (
+                  <FormSection title="Rappel annuel">
+                    <label className="flex items-center gap-2 text-sm font-medium">
+                      <input type="checkbox" checked={annualReminder} onChange={(event) => setAnnualReminder(event.target.checked)} />
+                      Me rappeler dans un an
+                    </label>
+                    {eventtype === "soins" && recurrenceValue !== "none" && (
+                      <p className="text-xs text-muted-foreground">Un seul rappel, un an après la première occurrence.</p>
+                    )}
+                  </FormSection>
+                )}
                 <FormSection title="Commentaire">
                   <Textarea
                     name="commentaire"
                     value={values.commentaire || ""}
                     onChange={handleTextareaChange}
                     rows={5}
+                    maxLength={Math.max(STORAGE_TEXT_LIMITS.eventComment, initialEvent?.commentaire?.length ?? 0)}
+                    aria-label="Commentaire"
+                    aria-invalid={Boolean(errors.commentaire)}
                     placeholder="Informations utiles, consignes, préparation…"
                   />
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {values.commentaire?.length ?? 0}/{STORAGE_TEXT_LIMITS.eventComment}
+                  </p>
+                  {errors.commentaire && <p className="text-xs text-destructive">{errors.commentaire}</p>}
                 </FormSection>
               </div>
             ),

@@ -97,7 +97,7 @@ const eventMutationFields = {
   notif: optionalText,
   optionnotif: optionalText,
   timezone: optionalText,
-  rappelnotification: optionalText,
+  rappelnotification: z.string().nullable().optional(),
   heuredebutbalade: optionalLimitedText(STORAGE_TEXT_LIMITS.eventText),
   datefinbalade: optionalDate,
   heurefinbalade: optionalLimitedText(STORAGE_TEXT_LIMITS.eventText),
@@ -108,7 +108,7 @@ const eventMutationFields = {
   placement: optionalLimitedText(STORAGE_TEXT_LIMITS.eventText),
   traitement: optionalLimitedText(STORAGE_TEXT_LIMITS.eventText),
   datefinsoins: optionalDate,
-  commentaire: optionalText,
+  commentaire: z.string().max(STORAGE_TEXT_LIMITS.eventComment).nullable().optional(),
   todisplay: z.boolean().optional(),
   frequencetype: optionalLimitedText(STORAGE_TEXT_LIMITS.eventState),
   frequencevalue: optionalLimitedText(STORAGE_TEXT_LIMITS.eventState),
@@ -123,7 +123,7 @@ export const updateEventSchema = z.object({
 }).strict();
 export const patchEventSchema = z.object({
   state: optionalLimitedText(STORAGE_TEXT_LIMITS.eventState),
-  commentaire: optionalText,
+  commentaire: z.string().max(STORAGE_TEXT_LIMITS.eventComment).nullable().optional(),
   note: z.number().min(1).max(5).nullable().optional(),
   depense: z.number().nonnegative().nullable().optional(),
   placement: optionalLimitedText(STORAGE_TEXT_LIMITS.eventText),

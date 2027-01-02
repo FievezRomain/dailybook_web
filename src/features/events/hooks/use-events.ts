@@ -9,6 +9,8 @@ import type {
   CreateEventInput, Event, EventChanges, EventHighlight, PatchEventInput, RecurrenceScope, UpdateEventInput,
 } from '../types/event';
 import { updateEventList } from '../utils/event-cache';
+import { isAnnualEventReminder } from '../utils/event-reminder';
+import { isRecurringEvent } from '../utils/events';
 
 export const eventsQueryKey = ['events'] as const;
 export const eventListQueryKey = (filters: EventListQuery = {}) => [...eventsQueryKey, 'list', filters] as const;
@@ -47,8 +49,8 @@ export function useEventsQuery(filters: EventListQuery = {}, enabled = true) {
     })) {
       const year = key[2] as number;
       if (highlights?.some(({ source_event_id }) => source_event_id && touched.has(source_event_id))
-        || changes.upserted.some((event) => event.rappelnotification?.toLowerCase() === 'annee'
-          && Number(event.dateevent.slice(0, 4)) + 1 === year)) {
+        || changes.upserted.some((event) => isAnnualEventReminder(event.rappelnotification)
+          && ((event.eventtype === 'soins' && isRecurringEvent(event)) || Number(event.dateevent.slice(0, 4)) + 1 === year))) {
         refreshes.push(queryClient.invalidateQueries({ queryKey: key, exact: true }));
       }
     }

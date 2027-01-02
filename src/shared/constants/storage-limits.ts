@@ -7,6 +7,7 @@ export const STORAGE_TEXT_LIMITS = {
   eventName: 100,
   eventState: 20,
   eventText: 100,
+  eventComment: 5000,
   eventTime: 20,
   groupInformation: 2_000,
   groupName: 255,

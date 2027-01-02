@@ -23,7 +23,7 @@ const eventTextLimits: Partial<Record<keyof Event, number>> = {
     frequencevalue: STORAGE_TEXT_LIMITS.eventState,
 };
 
-export function useEventForm(initial: Partial<Event> = {}) {
+export function useEventForm(initial: Partial<Event> = {}, isDuplicate = false) {
     const [values, setValues] = useState<Partial<Event>>(initial);
     const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -58,6 +58,10 @@ export function useEventForm(initial: Partial<Event> = {}) {
                 errs[field] = `Ce champ ne peut pas dépasser ${maximum} caractères`;
             }
         });
+        if ((isDuplicate || vals.commentaire !== initial.commentaire)
+            && (vals.commentaire?.length ?? 0) > STORAGE_TEXT_LIMITS.eventComment) {
+            errs.commentaire = `Le commentaire ne peut pas dépasser ${STORAGE_TEXT_LIMITS.eventComment} caractères.`;
+        }
         if (vals.frequencevalue && (vals.eventtype === 'soins' || vals.eventtype === 'balade')) {
             const endDate = vals.eventtype === 'soins' ? vals.datefinsoins : vals.datefinbalade;
             if (!endDate) errs.frequencevalue = 'La date de fin est requise pour répéter cet événement';
