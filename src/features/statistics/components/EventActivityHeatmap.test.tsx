@@ -13,7 +13,7 @@ const walk = {
   dateevent: '2026-09-08',
   animaux: [4],
   eventtype: 'balade',
-  state: 'Terminé',
+  state: 'Terminé', is_completed: true,
   note: 4,
   documents: [],
   shared_groups: [],

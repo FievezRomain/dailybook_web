@@ -20,13 +20,13 @@ test.describe('parcours Objectifs et Statistiques', () => {
       await page.route('**/api/objectifs', async route => {
         if (route.request().method() === 'GET') return route.fulfill({ json: objectives })
         if (route.request().method() === 'POST') {
-          const created = { id: 8, ...(route.request().postDataJSON() as Record<string, unknown>), sousetapes: [{ id: 3, etape: 'Peser Moka', state: false, order: 1 }] }
+          const created = { id: 8, ...(route.request().postDataJSON() as Record<string, unknown>), status: 'in_progress', sousetapes: [{ id: 3, etape: 'Peser Moka', state: false, order: 1 }] }
           objectives.push(created)
           return route.fulfill({ json: created })
         }
         return route.fallback()
       })
-      await page.route('**/api/objectifs/8/subtasks/3', route => route.fulfill({ json: { id: 3, state: true } }))
+      await page.route('**/api/objectifs/8/subtasks/3', route => route.fulfill({ json: { id: 3, state: true, objective_status: 'completed' } }))
 
       await page.goto('/performances/objectives')
       await page.getByRole('button', { name: 'Créer', exact: true }).first().click()
@@ -71,6 +71,12 @@ test.describe('parcours Objectifs et Statistiques', () => {
         await page.setViewportSize({ width, height: 900 })
         await page.goto('/performances/objectives')
         await expect(page.locator('h1[data-page-title]')).toHaveText('Objectifs')
+        const statusTabs = page.getByRole('tablist', { name: 'État des objectifs' })
+        await expect(statusTabs.getByRole('tab')).toHaveCount(3)
+        await expect.poll(() => statusTabs.evaluate((tabs) => {
+          const right = tabs.parentElement!.getBoundingClientRect().right
+          return tabs.getBoundingClientRect().right <= right && tabs.scrollWidth <= tabs.clientWidth
+        })).toBe(true)
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
         await page.goto('/performances/statistics')
         await expect(page.getByText('Observez une tendance, comparez vos animaux et retrouvez chaque valeur qui compose le résultat.')).toBeVisible()

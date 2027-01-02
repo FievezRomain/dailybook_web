@@ -53,7 +53,7 @@ const event = {
   dateevent: format(new Date(), "yyyy-MM-dd"),
   animaux: [2],
   eventtype: "rdv",
-  state: "À faire",
+  state: "À faire", is_completed: false,
   heuredebutevent: "14:00",
   documents: [],
   shared_groups: [],

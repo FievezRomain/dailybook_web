@@ -47,7 +47,7 @@ export function ObjectiveCard({ objective, animals, onEdit, onDelete, onDuplicat
   const steps = [...objective.sousetapes].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).filter((step) => typeof step.id === 'number')
   const completedSteps = steps.filter((step) => step.state).length
   const progress = steps.length ? Math.round((completedSteps / steps.length) * 100) : 0
-  const complete = steps.length > 0 && progress === 100
+  const complete = objective.status === 'completed'
   const deadline = complete ? null : deadlineLabel(objective.datefin)
   const temporality = objective.temporalityobjectif?.trim()
   const footerLabel = temporality && temporality.toLowerCase() !== 'tobedelete'

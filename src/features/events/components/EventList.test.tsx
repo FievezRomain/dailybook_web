@@ -46,7 +46,7 @@ import { EventList } from './EventList';
 
 const event = {
   id: 8, nom: 'Vaccin', dateevent: '2026-09-20', animaux: [], eventtype: 'soins',
-  state: 'À faire', documents: [], shared_groups: [], todisplay: true,
+  state: 'À faire', is_completed: false, documents: [], shared_groups: [], todisplay: true,
 };
 
 describe('EventList', () => {

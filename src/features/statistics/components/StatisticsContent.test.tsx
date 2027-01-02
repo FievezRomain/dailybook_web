@@ -9,7 +9,7 @@ const expenseEvent = {
   dateevent: '2026-08-01',
   animaux: [4],
   eventtype: 'depense',
-  state: 'Terminé',
+  state: 'Terminé', is_completed: true,
   depense: 45,
   categoriedepense: 'equipement',
   documents: [],

@@ -10,7 +10,7 @@ type EventCardWrapperProps = {
   animals: Animal[] | undefined;
   onEdit: () => void;
   onDelete: () => void;
-  onComplete: (id: number, event: Event) => void;
+  onComplete: (id: number, event: Event) => void | Promise<void>;
   onOpenDrawer: () => void;
   onDuplicate: () => void;
   onUpdateAnimalImage: (id: number, imageObj: ImageSigned) => void;

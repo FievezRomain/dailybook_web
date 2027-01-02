@@ -34,6 +34,7 @@ export const eventSchema = z.object({
   animaux: z.array(positiveId).default([]),
   eventtype: requiredText,
   state: requiredText,
+  is_completed: z.boolean(),
   heuredebutevent: optionalText,
   lieu: optionalText,
   specialiste: optionalText,

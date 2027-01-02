@@ -13,7 +13,7 @@ const equipmentEvent = {
   dateevent: '2026-09-12',
   animaux: [4],
   eventtype: 'depense',
-  state: 'Terminé',
+  state: 'Terminé', is_completed: true,
   depense: 80,
   categoriedepense: 'equipement',
   documents: [],

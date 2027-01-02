@@ -29,7 +29,11 @@ export function useObjectivesQuery() {
     onSuccess: (subtask, variables) => queryClient.setQueryData<Objective[]>(
       objectivesQueryKey,
       (current = []) => current.map((objective) => objective.id === variables.objectiveId
-        ? { ...objective, sousetapes: objective.sousetapes.map((item) => item.id === subtask.id ? { ...item, state: subtask.state } : item) }
+        ? {
+          ...objective,
+          status: subtask.objective_status,
+          sousetapes: objective.sousetapes.map((item) => item.id === subtask.id ? { ...item, state: subtask.state } : item),
+        }
         : objective),
     ),
   });

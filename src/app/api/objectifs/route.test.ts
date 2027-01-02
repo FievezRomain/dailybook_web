@@ -7,7 +7,7 @@ import { GET, POST } from './route';
 
 const objective = {
   id: 3,
-  title: 'Progresser',
+  title: 'Progresser', status: 'in_progress',
   temporalityobjectif: null,
   datedebut: '2026-01-01',
   datefin: '2026-06-30',

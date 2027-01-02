@@ -3,32 +3,31 @@ import { describe, expect, it } from 'vitest';
 import type { Objective } from '../types/objective';
 import { filterInProgress, isObjectiveCompleted, isObjectiveExpired, isObjectiveInProgress } from './objectives';
 
-function objective(datefin: string | undefined, states: boolean[]) {
+function objective(status: Objective['status'], datefin: string | undefined, states: boolean[]): Objective {
   return {
     id: 1,
     title: 'Progression',
+    status,
     animaux: [],
     datefin,
     sousetapes: states.map((state, index) => ({ id: index + 1, etape: `Étape ${index + 1}`, state, order: index + 1 })),
-  } as Objective;
+  };
 }
 
 describe('objective business status', () => {
-  const today = new Date(2026, 9, 7, 12);
-
-  it('keeps an objective active only while a step remains and its end date is not past', () => {
-    expect(isObjectiveInProgress(objective('2026-10-07', [true, false]), today)).toBe(true);
-    expect(isObjectiveInProgress(objective('2026-10-08', [false]), today)).toBe(true);
-    expect(isObjectiveInProgress(objective('2026-10-06', [false]), today)).toBe(false);
-    expect(isObjectiveInProgress(objective('2026-10-08', [true]), today)).toBe(false);
+  it('affiche les objectifs indiqués en cours par FastAPI, même sans échéance', () => {
+    expect(isObjectiveInProgress(objective('in_progress', '2026-10-07', [true, false]))).toBe(true);
+    expect(isObjectiveInProgress(objective('in_progress', undefined, [false]))).toBe(true);
+    expect(isObjectiveInProgress(objective('expired', '2026-10-06', [false]))).toBe(false);
+    expect(isObjectiveInProgress(objective('completed', undefined, [true]))).toBe(false);
   });
 
   it('distinguishes completed and expired objectives', () => {
-    expect(isObjectiveCompleted(objective('2026-10-06', [true, true]))).toBe(true);
-    expect(isObjectiveExpired(objective('2026-10-06', [true, false]), today)).toBe(true);
+    expect(isObjectiveCompleted(objective('completed', '2026-10-06', [true, true]))).toBe(true);
+    expect(isObjectiveExpired(objective('expired', '2026-10-06', [true, false]))).toBe(true);
     expect(filterInProgress([
-      objective('2026-10-06', [false]),
-      { ...objective('2026-10-08', [false]), id: 2 },
-    ], today).map(({ id }) => id)).toEqual([2]);
+      objective('expired', '2026-10-06', [false]),
+      { ...objective('in_progress', undefined, [false]), id: 2 },
+    ]).map(({ id }) => id)).toEqual([2]);
   });
 });

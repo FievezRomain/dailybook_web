@@ -7,6 +7,7 @@ const backendDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}(?:[T ][^\s]+)?$/)
   .transform((value) => value.slice(0, 10));
 const optionalDateSchema = backendDateSchema.nullable().transform((value) => value ?? undefined).optional();
 const optionalTextSchema = z.string().nullable().transform((value) => value ?? undefined).optional();
+const objectiveStatusSchema = z.enum(['in_progress', 'completed', 'expired', 'no_steps']);
 
 export const objectiveIdSchema = z.coerce.number().int().positive();
 export const subtaskIdSchema = z.coerce.number().int().positive();
@@ -22,6 +23,7 @@ export const objectiveSubtaskSchema = z.object({
 export const objectiveSchema = z.object({
   id: positiveId,
   title: z.string(),
+  status: objectiveStatusSchema,
   temporalityobjectif: optionalTextSchema,
   datedebut: optionalDateSchema,
   datefin: optionalDateSchema,
@@ -60,4 +62,8 @@ export const updateObjectiveSchema = z.object({ ...objectiveMutationFields, id: 
   { message: 'La date de fin doit suivre la date de début.', path: ['datefin'] },
 );
 export const subtaskStateSchema = z.object({ state: z.boolean() }).strict();
-export const subtaskStateResponseSchema = z.object({ id: positiveId, state: z.boolean() }).strict();
+export const subtaskStateResponseSchema = z.object({
+  id: positiveId,
+  state: z.boolean(),
+  objective_status: objectiveStatusSchema,
+}).strict();

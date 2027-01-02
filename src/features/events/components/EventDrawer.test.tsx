@@ -19,7 +19,7 @@ const event = {
   dateevent: '2026-09-10',
   animaux: [2],
   eventtype: 'soins',
-  state: 'completed',
+  state: 'completed', is_completed: true,
   heuredebutevent: '14:00',
   lieu: 'Clinique des Tilleuls',
   specialiste: 'Dr Martin',

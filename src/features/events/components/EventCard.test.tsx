@@ -18,7 +18,7 @@ const event = {
   dateevent: '2026-09-10',
   animaux: [2],
   eventtype: 'soins',
-  state: 'À faire',
+  state: 'À faire', is_completed: false,
   heuredebutevent: '14:00',
   lieu: 'Clinique des Tilleuls',
   documents: [],
@@ -81,14 +81,14 @@ describe('EventCard', () => {
   })
 
   it('ne barre pas un événement terminé dans les vues métier', () => {
-    renderCard({ event: { ...event, state: 'Terminé' } })
+    renderCard({ event: { ...event, state: 'Terminé', is_completed: true } })
 
     expect(screen.getByText('Vaccin annuel')).not.toHaveClass('line-through')
     expect(screen.getByText('Vaccin annuel').parentElement).not.toHaveClass('opacity-60')
   })
 
   it('peut barrer un événement terminé sur la page d’accueil', () => {
-    renderCard({ event: { ...event, state: 'Terminé' }, strikeCompleted: true })
+    renderCard({ event: { ...event, state: ' Terminé ', is_completed: true }, strikeCompleted: true })
 
     expect(screen.getByText('Vaccin annuel')).toHaveClass('line-through')
   })
