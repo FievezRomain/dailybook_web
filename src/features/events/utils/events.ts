@@ -1,5 +1,5 @@
 import type { Event, MappedEvent } from '@/features/events/types/event';
-import { differenceInCalendarDays, isAfter, isBefore, isSameDay, parseISO, startOfDay } from 'date-fns';
+import { differenceInCalendarDays, format, isAfter, isBefore, parseISO, startOfDay } from 'date-fns';
 import type { IconName } from '@/shared/components/ui/icons';
 
 export function supportsEventRecurrence(eventType?: string) {
@@ -39,10 +39,14 @@ export function isRecurringEvent(event: Partial<Event>) {
 }
 
 const eventDate = (event: Event) => startOfDay(parseISO(event.dateevent));
+export const eventCalendarEnd = (event: Event) => event.calendar_end ?? event.dateevent;
+export const eventCoversDay = (event: Event, day: string) => event.dateevent <= day && eventCalendarEnd(event) >= day;
 export const hasCompletedState = (event: Event) => event.is_completed;
 
-export const filterToday = (events: Event[], referenceDate = new Date()) =>
-  events.filter((event) => isSameDay(eventDate(event), referenceDate));
+export const filterToday = (events: Event[], referenceDate = new Date()) => {
+  const day = format(referenceDate, 'yyyy-MM-dd');
+  return events.filter((event) => eventCoversDay(event, day));
+};
 
 export const filterUpcoming = (events: Event[], referenceDate = new Date()) => {
   const today = startOfDay(referenceDate);
@@ -50,9 +54,9 @@ export const filterUpcoming = (events: Event[], referenceDate = new Date()) => {
 };
 
 export const filterLate = (events: Event[], referenceDate = new Date()) => {
-  const today = startOfDay(referenceDate);
+  const today = format(referenceDate, 'yyyy-MM-dd');
   return events
-    .filter((event) => isBefore(eventDate(event), today) && !hasCompletedState(event))
+    .filter((event) => eventCalendarEnd(event) < today && !hasCompletedState(event))
     .sort((left, right) => eventDate(left).getTime() - eventDate(right).getTime());
 };
 
@@ -123,7 +127,7 @@ export const titleMap: Record<string, string> = Object.fromEntries(
 export const mapEventData = (event: Event): MappedEvent => {
 
   let delay;
-  const datedEvent = eventDate(event);
+  const datedEvent = parseISO(eventCalendarEnd(event));
   if (isBefore(datedEvent, startOfDay(new Date())) && !hasCompletedState(event)) {
     delay = differenceInCalendarDays(startOfDay(new Date()), datedEvent);
   }

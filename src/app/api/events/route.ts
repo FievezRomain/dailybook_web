@@ -2,7 +2,7 @@ import { backendApiClient } from '@/shared/api/backend-api-client';
 import { WebApiError } from '@/shared/api/api-error';
 import { parseJson, validateMutationRequest } from '@/shared/api/bff-request';
 import { bffError, bffSuccess } from '@/shared/api/bff-response';
-import { createEventSchema, eventListQuerySchema, eventListSchema } from '@/features/events/schemas/event';
+import { createEventSchema, eventChangesSchema, eventListQuerySchema, eventListSchema } from '@/features/events/schemas/event';
 
 const allowedEventQueryKeys = new Set([
   'date_from', 'date_to', 'animal_ids', 'event_types', 'states',
@@ -50,7 +50,8 @@ export async function POST(request: Request) {
   if (csrfError) return csrfError;
   try {
     const body = await parseJson(request, createEventSchema);
-    return bffSuccess(eventListSchema.parse(await backendApiClient('api/v1/events', 'POST', body)), { status: 201 });
+    const result = await backendApiClient('api/v1/events?response=changes', 'POST', body);
+    return bffSuccess(eventChangesSchema.parse(result), { status: 201 });
   } catch (error) {
     return bffError(error);
   }

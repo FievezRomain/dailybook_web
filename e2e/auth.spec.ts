@@ -235,7 +235,7 @@ test.describe('cycle de vie Firebase Auth', () => {
       await page.route(/\/api\/events(?:\?.*)?$/, (route) => route.fulfill({ json: [recurringEvent] }));
       await page.route('**/api/events/8', async (route) => {
         updateInput = route.request().postDataJSON() as Record<string, unknown>;
-        await route.fulfill({ json: [{ ...recurringEvent, ...updateInput }] });
+        await route.fulfill({ json: { event_id: 8, upserted: [{ ...recurringEvent, ...updateInput }], removed_ids: [] } });
       });
       await page.route(/\/api\/events\/highlights/, (route) => route.fulfill({ json: [] }));
       await page.route('**/api/animals', (route) => route.fulfill({ json: [{ id: 3, nom: 'Aria', provenance: 'owner' }] }));
@@ -282,7 +282,7 @@ test.describe('cycle de vie Firebase Auth', () => {
       await page.route(/\/api\/events(?:\?.*)?$/, (route) => route.fulfill({ json: [recurringEvent] }));
       await page.route('**/api/events/8', async (route) => {
         updateInput = route.request().postDataJSON() as Record<string, unknown>;
-        await route.fulfill({ json: [{ ...recurringEvent, ...updateInput }] });
+        await route.fulfill({ json: { event_id: 8, upserted: [{ ...recurringEvent, ...updateInput }], removed_ids: [] } });
       });
       await page.route(/\/api\/events\/highlights/, (route) => route.fulfill({ json: [] }));
       await page.route('**/api/animals', (route) => route.fulfill({ json: [{ id: 3, nom: 'Aria', provenance: 'owner' }] }));
@@ -330,8 +330,9 @@ test.describe('cycle de vie Firebase Auth', () => {
       await exchangeIdTokenForSession(context, user.idToken);
       await page.route(/\/api\/events(?:\?.*)?$/, (route) => route.fulfill({ json: [event] }));
       await page.route('**/api/events/8', async (route) => {
+        if (route.request().method() === 'GET') return route.fulfill({ json: { ...event, ...updateInput } });
         updateInput = route.request().postDataJSON() as Record<string, unknown>;
-        await route.fulfill({ json: [{ ...event, ...updateInput }] });
+        await route.fulfill({ json: { event_id: 8, upserted: [{ ...event, ...updateInput }], removed_ids: [] } });
       });
       await page.route(`**/api/events/8/documents/${filename}`, async (route) => {
         deletedDocument = route.request().method() === 'DELETE';
@@ -380,8 +381,9 @@ test.describe('cycle de vie Firebase Auth', () => {
       await exchangeIdTokenForSession(context, user.idToken);
       await page.route(/\/api\/events(?:\?.*)?$/, (route) => route.fulfill({ json: [event] }));
       await page.route('**/api/events/8', async (route) => {
+        if (route.request().method() === 'GET') return route.fulfill({ json: { ...event, ...updateInput } });
         updateInput = route.request().postDataJSON() as Record<string, unknown>;
-        await route.fulfill({ json: [{ ...event, ...updateInput }] });
+        await route.fulfill({ json: { event_id: 8, upserted: [{ ...event, ...updateInput }], removed_ids: [] } });
       });
       await page.route('**/api/files/upload-url', (route) => route.fulfill({ json: {
         url: 'https://storage.example/upload', fields: {}, filename,

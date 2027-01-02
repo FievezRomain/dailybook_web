@@ -25,6 +25,7 @@ import type { Event } from "@/features/events/types/event";
 import {
   eventToneClasses,
   eventTypeOptions,
+  eventCoversDay,
   mapEventData,
   titleMap,
 } from "@/features/events/utils/events";
@@ -232,7 +233,7 @@ export default function CalendarContent() {
   const [search, setSearch] = useState("");
   const [type, setType] = useState("all");
   const [selectedAnimalIds, setSelectedAnimalIds] = useState<number[]>([]);
-  const days = calendarDays(month);
+  const days = useMemo(() => calendarDays(month), [month]);
   const { events, isLoading, isError, isRefetchError, error, refetch } =
     useEventsQuery({
       dateFrom: format(days[0], 'yyyy-MM-dd'),
@@ -260,16 +261,12 @@ export default function CalendarContent() {
     );
   }, [events, search, selectedAnimalIds, type]);
   const eventsByDay = useMemo(() => {
-    const mapped = new Map<string, Event[]>(
-      days.map((day) => [dayKey(day), []]),
-    );
-    for (const event of filteredEvents)
-      mapped.get(dayKey(event.dateevent))?.push(event);
-    return mapped;
+    return new Map(days.map((day) => {
+      const key = dayKey(day);
+      return [key, filteredEvents.filter((event) => eventCoversDay(event, key))];
+    }));
   }, [days, filteredEvents]);
-  const selectedEvents = filteredEvents.filter(
-    (event) => dayKey(event.dateevent) === dayKey(selectedDate),
-  );
+  const selectedEvents = eventsByDay.get(dayKey(selectedDate)) ?? [];
   const selectedHighlights = (highlights.data ?? []).filter(
     (highlight) => dayKey(highlight.date) === dayKey(selectedDate),
   );
